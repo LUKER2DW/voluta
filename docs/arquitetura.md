@@ -26,4 +26,4 @@ A biblioteca importada, o histórico e as preferências ficam no `localStorage` 
 
 ## Logo
 
-`public/voluta.svg` é a voluta vista de lado, traçada sobre o desenho técnico da cabeça do del Gesù “Ex-Hammig” (1735): espiral entalhada com o olho, garganta, caixa das cravelhas em "S" com as quatro cravelhas e o queixo.
+`public/voluta.svg` é a voluta vista de lado, traçada sobre o desenho técnico da cabeça do del Gesù “Ex-Hammig” (1735): espiral entalhada com o olho, garganta, caixa das cravelhas em "S" com as cravelhas (duas cabeças ovais e duas pontas) e o queixo.
