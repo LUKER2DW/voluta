@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.test-results/
+*.log
+*.tsbuildinfo
+.env*
+.claude/settings.local.json
+.DS_Store
+Thumbs.db

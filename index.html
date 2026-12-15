@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/voluta.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#18181b" />
+    <title>Voluta — Estúdio de violino</title>
+  </head>
+  <body style="margin:0">
+    <script>
+      try {
+        if (JSON.parse(localStorage.getItem('arco.settings') || '{}').light)
+          document.documentElement.dataset.theme = 'light'
+      } catch {}
+    </script>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

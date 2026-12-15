@@ -1,0 +1,534 @@
+/* Voluta visual identity: soft pastels around a wooden instrument.
+   Colors come from the instrument itself: the warm ebony of the fingerboard,
+   the purfling line around the top, gut strings, and the gold of rosin and
+   fittings. One accent only: rosin gold marks what is sounding now. */
+
+:root {
+  --ebony: #18181b;
+  --board: #212125;
+  --board-raised: #29292e;
+  --purfling: #333339;
+  --gut: #ededf0;
+  --gut-soft: #aaaab4;
+  --gut-dim: #7f7f8a;
+  --rosin: #f3c47f;
+  --rosin-deep: #dfa55a;
+  --varnish: #e8939b;
+
+  --ink: var(--gut);
+  --sub: var(--gut-soft);
+  --dim: var(--gut-dim);
+  --line: var(--purfling);
+  --panel: var(--board);
+  --accent: var(--rosin);
+  --selected: #3a3224;
+
+  --display: 'Alegreya Variable', 'Alegreya', Georgia, serif;
+  --text: 'Hanken Grotesk Variable', 'Hanken Grotesk', system-ui, sans-serif;
+  --radius-panel: 16px;
+  --radius-control: 10px;
+
+  font-family: var(--text);
+  background: var(--ebony);
+  color: var(--ink);
+}
+:root[data-theme='light'] {
+  --ebony: #f4f4f6;
+  --board: #ffffff;
+  --board-raised: #ffffff;
+  --purfling: #e4e4ea;
+  --gut: #232329;
+  --gut-soft: #5d5d69;
+  --gut-dim: #888893;
+  --rosin: #b46f1f;
+  --rosin-deep: #965a17;
+  --selected: #fcefd9;
+  background: var(--ebony);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--text);
+  font-feature-settings: 'ss01', 'tnum' 0;
+}
+button,
+input,
+select,
+textarea {
+  font-family: var(--text);
+}
+:focus-visible {
+  outline: 2px solid var(--rosin);
+  outline-offset: 2px;
+}
+
+/* Top bar: a quiet bridge between the instrument and the music. */
+nav,
+[data-theme='light'] nav {
+  background: color-mix(in srgb, var(--ebony) 92%, transparent);
+  border-bottom: 1px solid var(--purfling);
+  backdrop-filter: blur(10px);
+}
+nav .brand {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 23px;
+  letter-spacing: 0;
+  color: var(--gut);
+}
+nav .track h1 {
+  font-family: var(--display);
+  font-weight: 650;
+  font-size: 21px;
+  letter-spacing: -0.005em;
+  color: var(--gut);
+}
+nav .track .metadata {
+  color: var(--gut-soft);
+  font-size: 12.5px;
+  gap: 9px;
+}
+/* A hairline between metadata, like a barline, instead of a dot. */
+nav .track .metadata i {
+  width: 1px;
+  height: 11px;
+  border-radius: 0;
+  background: var(--purfling);
+}
+nav .track .art {
+  border-radius: 9px;
+  background: var(--board-raised);
+  color: var(--rosin);
+}
+nav .modes {
+  background: var(--board);
+  border: 1px solid var(--purfling);
+  border-radius: 12px;
+  padding: 3px;
+}
+nav .modes button {
+  border-radius: 9px;
+  color: var(--gut-soft);
+  font-weight: 560;
+}
+nav .modes button.on {
+  background: var(--selected);
+  color: var(--rosin);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rosin) 32%, transparent);
+}
+nav .tabs button,
+nav .nav-tools .icon {
+  color: var(--gut-soft);
+  border-radius: var(--radius-control);
+}
+nav .tabs button.active,
+nav .tabs button:hover,
+nav .nav-tools .icon:hover {
+  color: var(--rosin);
+  background: var(--selected);
+}
+nav .import {
+  border: 1px solid var(--purfling);
+  background: var(--board);
+  color: var(--gut);
+  border-radius: var(--radius-control);
+}
+nav .import:hover {
+  border-color: var(--rosin-deep);
+  color: var(--rosin);
+}
+
+/* Panels share one surface; hierarchy comes from type, not from boxes. */
+.workspace > .stage-info,
+.parts-bar,
+.sheet,
+.metro-strip,
+.listening {
+  background: var(--board);
+  border-color: var(--purfling);
+}
+.workspace > .stage-info,
+.sheet {
+  border-radius: var(--radius-panel);
+}
+
+/* The sounding note: the one bold element on screen. */
+.workspace > .stage-info .pitch {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: clamp(40px, 3.7vw, 62px);
+  letter-spacing: -0.01em;
+  color: var(--rosin);
+  line-height: 1;
+}
+.workspace > .stage-info .pitch sub {
+  font-family: var(--text);
+  font-weight: 600;
+  font-size: 0.36em;
+  color: var(--rosin-deep);
+  margin-left: 2px;
+}
+.stage-info .rest-pitch {
+  font-family: var(--display) !important;
+  font-style: italic;
+  font-weight: 500 !important;
+  color: var(--gut-soft) !important;
+}
+.workspace > .stage-info .detail {
+  border-left-color: var(--purfling);
+}
+.workspace > .stage-info .detail small {
+  color: var(--gut-dim);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.workspace > .stage-info .detail > b,
+.workspace > .stage-info .detail > button {
+  color: var(--gut);
+  font-weight: 650;
+}
+
+/* Directions in force read like the score: serif words, music-font dynamics. */
+.cue,
+[data-theme='light'] .cue {
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: var(--rosin);
+  font-size: 16px;
+}
+.cue-detail .cues {
+  gap: 12px;
+}
+.cue.dynamic {
+  font-size: 26px;
+  padding: 0;
+}
+.cue.tempo,
+.cue.words {
+  font-family: var(--display);
+}
+.cue.tempo {
+  font-weight: 700;
+}
+
+/* Parts */
+.parts-bar {
+  border-radius: 14px;
+}
+.parts-bar .part-pick select {
+  background: var(--selected);
+  color: var(--rosin);
+  font-family: var(--text);
+}
+.parts-bar .chip {
+  border-color: var(--purfling);
+  color: var(--gut-soft);
+}
+.parts-bar .chip.on {
+  color: var(--gut);
+  background: color-mix(in srgb, var(--selected) 75%, transparent);
+  border-color: color-mix(in srgb, var(--rosin) 45%, transparent);
+}
+
+/* Score panel */
+.sheet header strong {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 0;
+}
+.sheet header .count {
+  color: var(--gut-dim);
+  border-left-color: var(--purfling);
+}
+.sheet-tools button {
+  color: var(--gut-soft);
+}
+.view-switch {
+  border-color: var(--purfling);
+  background: var(--ebony);
+}
+.sheet-tools .view-switch button.on {
+  background: var(--selected);
+  color: var(--rosin);
+}
+/* Engraved music in gut-string ivory on the dark board. */
+[data-theme='dark'] .engraved-line image,
+:root:not([data-theme='light']) .engraved-line image {
+  filter: invert(1) brightness(0.92);
+}
+.engraved-line .mark text {
+  fill: var(--gut-dim);
+}
+.engraved-line .bar-num {
+  fill: var(--gut-dim);
+}
+.engraved-line .bar-now {
+  fill: color-mix(in srgb, var(--rosin) 10%, transparent);
+}
+.printed {
+  background: var(--ebony);
+}
+.score-zoom.floating {
+  background: color-mix(in srgb, var(--board-raised) 94%, transparent);
+  border-color: var(--purfling);
+}
+
+/* Transport */
+.workspace footer .play {
+  background: var(--rosin);
+  color: var(--ebony);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--rosin) 30%, transparent);
+}
+.workspace footer .play:hover {
+  background: color-mix(in srgb, var(--rosin) 88%, white);
+}
+.workspace footer .bpm {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 17px;
+}
+.workspace footer .speed {
+  border-color: var(--purfling);
+  background: var(--board);
+}
+.workspace footer time {
+  color: var(--gut-dim);
+  font-variant-numeric: tabular-nums;
+}
+input[type='range'] {
+  accent-color: var(--rosin);
+}
+
+/* Dialogs */
+dialog .modal-inner {
+  background: var(--board);
+  border: 1px solid var(--purfling);
+  border-radius: 18px;
+  color: var(--gut);
+}
+dialog .modal-inner h2 {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 24px;
+  letter-spacing: 0;
+}
+dialog::backdrop {
+  background: color-mix(in srgb, var(--ebony) 70%, transparent);
+  backdrop-filter: blur(3px);
+}
+.primary {
+  background: var(--rosin);
+  color: var(--ebony);
+}
+.error {
+  border-color: color-mix(in srgb, var(--varnish) 55%, transparent);
+  background: color-mix(in srgb, var(--varnish) 14%, var(--board));
+  color: var(--gut);
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The instrument sits in warm lamplight, not a grey studio backdrop. */
+.workspace > .stage {
+  background: radial-gradient(ellipse at 48% 38%, #323236 0%, #252528 50%, #1b1b1e 92%);
+  border: 1px solid var(--purfling);
+  border-radius: var(--radius-panel);
+}
+[data-theme='light'] .workspace > .stage {
+  background: radial-gradient(ellipse at 49% 38%, #ffffff, #efeff2 72%, #e6e6eb);
+}
+/* Score header: keep tools on one line, let the bar count give way. */
+.sheet-tools {
+  gap: 14px;
+  flex-wrap: nowrap;
+}
+.sheet-tools > button.row {
+  white-space: nowrap;
+}
+@media (max-width: 1500px) {
+  .sheet-tools > button[role='switch'] {
+    font-size: 0;
+    gap: 0;
+  }
+  .sheet-tools > button[role='switch'] .switch {
+    font-size: 13px;
+  }
+  .sheet-tools > button[role='switch']::before {
+    content: 'Nomes';
+    font-size: 13px;
+    margin-right: 8px;
+  }
+  .sheet-tools .loop span {
+    display: none;
+  }
+}
+
+/* Note card: the string as a four-string diagram, the finger as the same
+   numbered disc drawn on the fingerboard. */
+.string-map{display:flex;gap:4px;align-items:center}
+.string-map i{font-style:normal;display:grid;place-items:center;min-width:34px;height:28px;padding:0 7px;border-radius:7px;border:1px solid var(--purfling);color:var(--gut-dim);font-size:12.5px;font-weight:600}
+.string-map i.on{color:var(--ebony);background:var(--rosin);border-color:var(--rosin)}
+@media(max-width:760px){.string-map i{min-width:24px;font-size:10.5px;padding:0 3px}}
+
+/* Library page */
+.workspace[hidden]{display:none!important}
+.library-page{display:grid;grid-template-columns:250px minmax(0,1fr);gap:22px;padding:20px 0 28px;min-height:calc(100dvh - var(--nav) - 10px);align-items:start}
+.shelf{position:sticky;top:calc(var(--nav) + 16px);background:var(--board);border:1px solid var(--purfling);border-radius:var(--radius-panel);padding:16px 12px;display:grid;gap:14px}
+.shelf h2{font-family:var(--display);font-weight:700;font-size:21px;gap:9px;margin:2px 6px 0;color:var(--gut)}
+.shelf h2 svg{color:var(--rosin)}
+.shelf .collections{display:grid;gap:2px}
+.place{justify-content:space-between;gap:8px;width:100%;padding:8px 10px;border-radius:var(--radius-control);color:var(--gut-soft);text-align:left;font-size:14px}
+.place:hover{background:color-mix(in srgb,var(--selected) 55%,transparent);color:var(--gut)}
+.place.on{background:var(--selected);color:var(--rosin);font-weight:650}
+.place small{color:var(--gut-dim);font-variant-numeric:tabular-nums;font-size:12px}
+.folders{display:grid;gap:2px;border-top:1px solid var(--purfling);padding-top:12px}
+.folders-head{justify-content:space-between;padding:0 4px 4px 10px;color:var(--gut-dim);font-size:13px;font-weight:600}
+.folder{padding:2px 4px 2px 10px}
+.folder>button.row{gap:8px;flex:1;min-width:0;color:inherit;font:inherit;padding:6px 0;text-align:left}
+.folder>button.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.folder .ghost{opacity:0;width:28px;height:28px}
+.folder:hover .ghost,.folder .ghost:focus-visible{opacity:1}
+.shelf .hint{margin:2px 10px;color:var(--gut-dim);font-size:12.5px;line-height:1.45}
+.shelf-main{display:grid;gap:18px;min-width:0}
+.shelf-head{gap:12px;flex-wrap:wrap}
+.shelf-head h1{font-family:var(--display);font-weight:700;font-size:clamp(26px,2.4vw,36px);margin:0 auto 0 0;color:var(--gut)}
+.shelf-head .search{gap:8px;padding:0 12px;height:40px;border:1px solid var(--purfling);border-radius:var(--radius-control);background:var(--board);color:var(--gut-dim);min-width:min(320px,100%)}
+.shelf-head .search input{border:0;background:transparent;color:var(--gut);outline:0;width:100%;font-size:14px}
+.shelf-head select,.cover-actions select{height:40px;border:1px solid var(--purfling);border-radius:var(--radius-control);background:var(--board);color:var(--gut);padding:0 10px}
+.shelf-head .primary{height:40px;gap:8px;padding:0 16px;border-radius:var(--radius-control);font-weight:650}
+.covers{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
+.cover-card{display:grid;gap:10px;background:var(--board);border:1px solid var(--purfling);border-radius:var(--radius-panel);padding:10px;min-width:0}
+.cover-card.current{border-color:color-mix(in srgb,var(--rosin) 60%,transparent)}
+.cover{position:relative;display:block;aspect-ratio:4/3;border-radius:11px;overflow:hidden;background:var(--board-raised);padding:0}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover em{position:absolute;left:8px;top:8px;font-style:normal;font-size:11.5px;font-weight:650;padding:3px 8px;border-radius:999px;background:var(--rosin);color:var(--ebony)}
+/* A blank stave with the title's initial, for pieces without art. */
+.monogram{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:64px;color:var(--rosin);background:repeating-linear-gradient(to bottom,transparent 0 13px,color-mix(in srgb,var(--gut-dim) 26%,transparent) 13px 14px) 0 50%/100% 70px no-repeat,var(--board-raised)}
+.monogram svg{position:absolute;left:12px;bottom:12px;color:var(--gut-dim)}
+.cover:hover .monogram,.cover:hover img{filter:brightness(1.08)}
+.cover-text{display:grid;gap:2px;padding:0 4px;min-width:0}
+.cover-text b{font-family:var(--display);font-weight:700;font-size:17px;color:var(--gut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cover-text span{color:var(--gut-soft);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cover-text small{color:var(--gut-dim);font-size:12px}
+.cover-text input{font-family:var(--display);font-size:16px;font-weight:700;background:var(--ebony);color:var(--gut);border:1px solid var(--rosin);border-radius:7px;padding:3px 6px}
+.cover-actions{gap:4px;padding:0 2px}
+.cover-actions select{height:32px;flex:1;min-width:0;font-size:12.5px}
+.cover-actions .ghost{width:32px;height:32px;color:var(--gut-dim)}
+.cover-actions .ghost:hover{color:var(--rosin)}
+.shelf-empty{border:1px dashed var(--purfling);border-radius:var(--radius-panel);padding:48px 24px;text-align:center;color:var(--gut-soft)}
+.shelf-empty p{font-family:var(--display);font-size:20px;margin:0 0 6px;color:var(--gut)}
+@media(max-width:860px){.library-page{grid-template-columns:1fr}.shelf{position:static}.covers{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}}
+
+/* Top bar tabs: a compact pill, not a full-height block. */
+nav .tabs button {
+  height: 38px;
+  align-self: center;
+  padding: 0 12px;
+}
+/* Transport and metronome follow the board surfaces in both themes. */
+.workspace footer,
+[data-theme='light'] .workspace footer {
+  background: transparent;
+}
+.beats > span,
+[data-theme='light'] .beats > span {
+  background: var(--board-raised);
+  border-color: var(--purfling);
+  color: var(--gut-soft);
+}
+.beats .struck,
+[data-theme='light'] .beats .struck {
+  background: var(--selected);
+  border-color: var(--rosin);
+  color: var(--rosin);
+}
+.beats .downbeat b {
+  color: var(--gut);
+  font-weight: 700;
+}
+.metro-strip {
+  border-radius: 14px;
+  padding: 7px 12px 7px 16px;
+  gap: 14px;
+}
+.metro-strip .beats {
+  gap: 6px;
+}
+.metro-strip .metro-value {
+  font-family: var(--display);
+  font-weight: 700;
+  color: var(--rosin);
+}
+[data-theme='light'] :is(input:not([type='checkbox']):not([type='range']), select, textarea) {
+  background: var(--board);
+  border-color: var(--purfling);
+  color: var(--gut);
+}
+
+/* The live tempo opens the score header, as it opens a printed part. */
+.tempo-mark{font-family:var(--display);font-weight:700;font-size:18px;color:var(--rosin);white-space:nowrap;margin-right:12px;font-variant-numeric:tabular-nums}
+.tempo-mark .music-note{font-family:Bravura,var(--display);font-size:20px;font-weight:400}
+.workspace > .stage-info .detail:has(.string-map) {
+  justify-items: center;
+  text-align: center;
+  padding-left: clamp(10px, 1.2vw, 22px);
+  padding-right: clamp(10px, 1.2vw, 22px);
+}
+.string-map {
+  justify-content: center;
+  gap: 3px;
+}
+.string-map i {
+  min-width: 31px;
+  height: 27px;
+  padding: 0 5px;
+  font-size: 12px;
+  line-height: 1;
+}
+/* Metronome strip: the beats sit inside the strip with room around them. */
+.music-side .metro-strip,
+.workspace .music-side .metro-strip {
+  padding: 8px 10px 8px 16px;
+  gap: 14px;
+  min-height: 52px;
+  box-sizing: border-box;
+}
+.music-side .metro-strip .beats {
+  gap: 6px;
+  align-self: center;
+}
+.music-side .metro-strip .beats > span {
+  height: 34px;
+  border-radius: 8px;
+}
+@media (max-width: 760px) {
+  .music-side .metro-strip,
+  .workspace .music-side .metro-strip {
+    padding: 6px 6px 6px 10px;
+    min-height: 44px;
+  }
+  .music-side .metro-strip .beats > span {
+    height: 28px;
+  }
+}
+
+.violin-shot{position:absolute;top:0;left:0;max-width:none;transform-origin:0 0;pointer-events:none;user-select:none}
+@media (prefers-reduced-motion: reduce){.violin-shot{transition:none}}
+
+/* Progress, tuner and preferences are pages of their own. */
+.app-page{display:grid;gap:18px;padding:22px 0 32px;max-width:920px;margin:0 auto;width:100%}
+.app-page-head{justify-content:space-between;gap:12px}
+.app-page-head h1{font-family:var(--display);font-weight:700;font-size:clamp(28px,2.6vw,38px);margin:0;color:var(--gut)}
+.app-page-head button{gap:6px;padding:8px 14px;border:1px solid var(--purfling);border-radius:var(--radius-control);color:var(--gut-soft);background:var(--board)}
+.app-page-head button:hover{color:var(--rosin);border-color:var(--rosin-deep)}
+.app-page-body{background:var(--board);border:1px solid var(--purfling);border-radius:var(--radius-panel);padding:clamp(18px,2.4vw,32px)}
+.app-page-body.tuner{max-width:560px;justify-self:center;width:100%}
+
+.score-preview{position:absolute;inset:0;display:block;overflow:hidden;background:var(--board-raised);padding:0 0 0 8px}
+.score-preview img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:0% 40%;transform:scale(1.35);transform-origin:0% 40%}
+:root:not([data-theme='light']) .score-preview img{filter:invert(1) brightness(.92)}
