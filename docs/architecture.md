@@ -11,6 +11,7 @@ Voluta is a React 19 and TypeScript application built with Vite. The browser han
 3. **Place the fingers.** [Stage.tsx](../src/Stage.tsx) overlays the active note and nearby fingers on a pre-rendered front view. Selecting 3D loads [instrument.ts](../src/instrument.ts), which builds the instrument with Three.js. The 2D view also serves as the WebGL fallback.
 4. **Run the session.** [usePractice.ts](../src/usePractice.ts) coordinates playback, loops, count-ins and listening. [metronome.ts](../src/metronome.ts) schedules beat or note clicks. [ensemble.ts](../src/ensemble.ts) selects the sounding tracks. [audio.ts](../src/audio.ts) and [accompaniment.ts](../src/accompaniment.ts) play the violin samples and backing instruments.
 5. **Listen and assess.** [analysis.ts](../src/analysis.ts) uses YIN pitch detection, tracks attacks and matches them to notes. Follow mode can recover from a missed attack. Assessment compares a take with the score timeline and identifies measures to revisit.
+6. **Record and replay.** In Follow and Assess, [recording.ts](../src/recording.ts) uses the browser's MediaRecorder on the same microphone stream as pitch detection. Voluta stops recording before releasing the microphone and waits for the final audio data. [RecordingPlayer.tsx](../src/RecordingPlayer.tsx) creates a temporary playback URL and revokes it when the player closes.
 
 [main.tsx](../src/main.tsx) connects the studio, [library](../src/LibraryPage.tsx), [part mixer](../src/Parts.tsx), [metronome panel](../src/Metro.tsx) and [other controls](../src/Panels.tsx). The [tests](../tests/) run through Node's test runner with `tsx`.
 
@@ -26,7 +27,7 @@ Voluta is a React 19 and TypeScript application built with Vite. The browser han
 | --- | --- |
 | Imported practice lines, library folders, selected song, settings, part volumes, metronome and up to 100 results | Browser `localStorage` under `arco.*` |
 | Score files for the original and printed views, including converted MusicXML | IndexedDB database `arco-score-files`, managed by [Original.tsx](../src/Original.tsx) |
-| Microphone audio | Processed in memory on the device. Voluta stores assessment summaries without recordings. |
+| Microphone audio | The latest recording stays in memory until deletion, replacement or page unload. Only an explicit download creates a lasting copy. Voluta never uploads audio or includes it in stored assessment summaries. |
 
 The `arco` names predate the Voluta name and keep existing browser data and local integrations working. Storage follows the browser profile and origin (scheme, host and port). Changing from localhost to GitHub Pages starts a separate library. Clearing site data can erase both the library and assessment history.
 

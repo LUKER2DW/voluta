@@ -24,6 +24,7 @@ No account or microphone is needed to start.
 2. In **Study**, press **Space** to play. Pause and use **←** and **→** to see the string, finger and position for each note.
 3. Open **Metronome** beside the playback controls. Choose **Follow the notes** to see the length of each note. Press **M** to toggle the metronome.
 4. Use **Loop measures** to loop the measures that need work. Try **Follow** when you want the score to follow your playing, or **Assess** when you want feedback at a set tempo.
+5. Leave **Record** checked to [listen back](docs/practice.md#listen-to-your-recording) when you finish or press **Stop**. Use headphones to keep the click and accompaniment out of your recording.
 
 ## What you can practice
 
@@ -36,7 +37,7 @@ No account or microphone is needed to start.
 | Play with others | Open **Brother John**, choose a violin part and adjust the other two voices in the mixer. |
 | Study your own music | [Download and import a score](docs/importing.md). MusicXML and MXL preserve written markings. MIDI and compatible MuseScore files also work. |
 
-Voluta analyzes microphone input on your device. It does not save or upload recordings. Your imported library, preferences and assessment history stay in that browser. Keep copies of your scores, especially before clearing site data or changing devices.
+Voluta processes microphone audio on your device and never uploads it. Only the latest recording stays in the tab. Choose **Download audio** before recording again, reloading or closing the page. Your imported library, preferences and assessment history stay in that browser. Keep copies of your scores, especially before clearing site data or changing devices.
 
 ## Run locally
 

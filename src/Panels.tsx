@@ -401,14 +401,14 @@ export function Tuner({ reference, change }: { reference: number; change: (v: nu
     setPending(true)
     sound.stop()
     try {
-      const ok = await sound.listen(
+      const stream = await sound.listen(
         (r) => setReading(r),
         () => {
           stop()
           setError(t('A entrada de áudio foi desconectada.', 'Audio input was disconnected.'))
         },
       )
-      setListening(ok)
+      setListening(!!stream)
     } catch (e) {
       setError((e as Error).message)
     } finally {

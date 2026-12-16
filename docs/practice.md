@@ -76,6 +76,15 @@ Open **Tuner**, grant microphone access with **Enable microphone** and play one 
 
 Open **Progress** to revisit up to 100 recent assessments. **Practice measure … more slowly** loops the most difficult measure at 75% of the assessed tempo, with a 30 BPM minimum.
 
+## Listen to your recording
+
+1. In **Follow** or **Assess**, leave **Record** checked and grant microphone access. The red dot shows when recording is active. In **Assess**, recording starts just before your first beat. Headphones keep the metronome and backing parts out of your microphone.
+2. Finish the passage or press **Stop**. In a continuous **Follow** loop, press **Stop** when you have played enough repetitions. A completed assessment shows the player beside your results.
+3. Press ▶ to listen. Drag the playhead to repeat a shift or check the timing of an entrance. Close the panel and choose **Listen back** to reopen the latest recording.
+4. Choose **Download audio** to keep a copy. The browser determines the file format. **Delete** removes the audio and leaves the score and assessment intact.
+
+Voluta keeps only the latest recording in this tab. Recording again, reloading or closing the page clears it. The app never uploads your audio or saves it in the assessment history. You can uncheck **Record** to practice with pitch detection alone. Listening also works in browsers without recording support. **Study** and **Tuner** never record.
+
 ## Studio shortcuts
 
 | Key | Action |

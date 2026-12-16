@@ -344,7 +344,7 @@ class Sound {
       if (id === this.serial) this.frame = requestAnimationFrame(tick)
     }
     this.frame = requestAnimationFrame(tick)
-    return true
+    return stream
   }
 }
 export const sound = new Sound()

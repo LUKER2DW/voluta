@@ -52,6 +52,7 @@ import { MetroDisplay, MetroPanel } from './Metro'
 import { practiceAdvice, type Result } from './analysis'
 import { ImportPanel, Tuner, ResultPanel, History, Options, LoopPanel } from './Panels'
 import { LibraryPage } from './LibraryPage'
+import { RecordingPlayer } from './RecordingPlayer'
 
 type Screen =
   | 'parts'
@@ -63,6 +64,7 @@ type Screen =
   | 'settings'
   | 'loop'
   | 'result'
+  | 'recording'
   | 'help'
   | 'original'
 const defaults = {
@@ -75,6 +77,7 @@ const defaults = {
   bank: 'solo',
   printed: false,
   tolerance: 50,
+  record: true,
   ...languageDefaults('pt-BR'),
 }
 export type Settings = typeof defaults
@@ -345,7 +348,13 @@ function Transport({
   )
 }
 
-function Listening({ p, song }: { p: Practice; song: Song }) {
+function Listening({ p, song, record, setRecord, replay }: {
+  p: Practice
+  song: Song
+  record: boolean
+  setRecord: (enabled: boolean) => void
+  replay: () => void
+}) {
   const live = p.playing,
     target = song.notes[p.index].midi,
     r = p.reading
@@ -355,6 +364,13 @@ function Listening({ p, song }: { p: Practice; song: Song }) {
     p.mode === 'follow'
       ? t('Toque a nota indicada para avançar, no seu ritmo. Nas notas repetidas, troque o arco.', 'Play the highlighted note at your own pace. Change bow direction for repeated notes.')
       : t('Toque no pulso após a contagem. Use fones para ouvir o metrônomo.', 'Play in time after the count-in. Use headphones for the metronome.')
+  const prompt = !live
+    ? text
+    : p.count
+      ? t('Prepare-se em ', 'Get ready in ') + p.count
+      : p.resting
+        ? t('Pausa', 'Rest')
+        : t('Toque ', 'Play ') + fullName(target, song.key)
   const label =
     p.status === 'preparing'
       ? t('Aguardando microfone…', 'Waiting for microphone…')
@@ -366,10 +382,13 @@ function Listening({ p, song }: { p: Practice; song: Song }) {
   return (
     <div className="listening row">
       <AudioLines className="accent" />
-      <span>
-        {p.message ||
-          (!live ? text : p.count ? t('Prepare-se em ', 'Get ready in ') + p.count : p.resting?t('Pausa', 'Rest'):t('Toque ', 'Play ') + fullName(target, song.key))}
-      </span>
+      {p.status === 'idle' && p.take?.state === 'ready' ? (
+        <button className="row replay" onClick={replay}>
+          <Play size={15} /> {t('Ouvir gravação', 'Listen back')}
+        </button>
+      ) : (
+        <span>{p.message || prompt}</span>
+      )}
       {live && !p.count && (
         <strong className={r.midi && Math.abs(error) <= 15 ? 'good' : ''}>
           {!actual
@@ -383,7 +402,29 @@ function Listening({ p, song }: { p: Practice; song: Song }) {
               ' ¢)'}
         </strong>
       )}
-      <button className="row" onClick={p.toggle}>
+      <div className="row record-option">
+        {typeof MediaRecorder === 'undefined' ? (
+          <small>{t('Gravação indisponível neste navegador', 'Recording unavailable in this browser')}</small>
+        ) : p.take?.state === 'recording' ? (
+          <b className="recording-live" role="status">{t('Gravando', 'Recording')}</b>
+        ) : (
+          <>
+            {p.take?.state === 'failed' && <small role="alert">{t('Falha na gravação', 'Recording failed')}</small>}
+            {!live && (
+              <label className="row">
+                <input
+                  type="checkbox"
+                  checked={record}
+                  disabled={p.status !== 'idle'}
+                  onChange={(event) => setRecord(event.target.checked)}
+                />
+                {t('Gravar', 'Record')}
+              </label>
+            )}
+          </>
+        )}
+      </div>
+      <button className="row listen-toggle" onClick={p.toggle}>
         {live ? <Square size={15} /> : <Mic size={15} />}
         {label}
       </button>
@@ -462,7 +503,13 @@ function App() {
   const [metroOpen, setMetroOpen] = useState(false)
   const [prefer, setPrefer] = useState(0)
   const [warning, setWarning] = useState('')
-  const p = usePractice(song, done, prefer, settings.tolerance)
+  const p = usePractice(song, {
+    prefer,
+    tolerance: settings.tolerance,
+    record: settings.record,
+    onResult: done,
+    onReplay: () => setScreen('recording'),
+  })
   const midi = song.notes[p.index].midi
   const key = keyAt(song, song.notes[p.index].at)
   const fing = useMemo(() => fingering(midi, key, prefer), [midi, key, prefer])
@@ -479,6 +526,7 @@ function App() {
     settings: t('Preferências', 'Preferences'),
     import: t('Importar partitura', 'Import score'),
     result: t('Resultado da execução', 'Assessment results'),
+    recording: t('Ouvir gravação', 'Listen back'),
     loop: t('Repetir trecho', 'Loop measures'),
     help: t('Guia de estudo', 'Practice guide'),
   }
@@ -543,7 +591,7 @@ function App() {
         e.ctrlKey ||
         e.metaKey ||
         e.altKey ||
-        (e.target as Element).matches('input,select,textarea')
+        (e.target as Element).matches('input,select,textarea,audio,.replay')
       )
         return
       if (e.code === 'Space') {
@@ -714,7 +762,15 @@ function App() {
         </div>
       </nav>
       <main className="wrap">
-        {p.mode !== 'study' && <Listening song={song} p={p} />}
+        {p.mode !== 'study' && (
+          <Listening
+            song={song}
+            p={p}
+            record={settings.record}
+            setRecord={(record) => update({ record })}
+            replay={() => open('recording')}
+          />
+        )}
         {(p.error || warning) && (
           <div className="error row" role="alert">
             {p.error || warning}
@@ -871,6 +927,18 @@ function App() {
               }}
             />
           )}
+          {screen === 'recording' && p.take && (
+            <RecordingPlayer
+              take={p.take}
+              discard={() => {
+                p.discard()
+                open('studio')
+              }}
+            />
+          )}
+          {screen === 'result' && result && p.take?.resultId === result.id && (
+            <RecordingPlayer take={p.take} discard={p.discard} />
+          )}
           {screen === 'result' && result && (
             <ResultPanel
               result={displayResult(result)}
@@ -911,6 +979,12 @@ function App() {
                 <b>{t('Avaliar', 'Assess')}</b> · {t(
                   'Toque após um compasso de contagem. A afinação vale 65% e o ritmo, 35%. Use fones durante a escuta.',
                   'Play after a one-measure count-in. Intonation counts for 65% and rhythm for 35%. Use headphones when the microphone is on.',
+                )}
+              </p>
+              <p>
+                <b>{t('Gravar', 'Record')}</b> · {t(
+                  'Em Acompanhar ou Avaliar, deixe Gravar marcado para ouvir sua execução ao terminar ou parar. Só a última gravação fica na aba. Baixe o áudio para guardar uma cópia. O Voluta não envia o áudio.',
+                  'In Follow or Assess, leave Record checked to listen back when you finish or stop. Only the latest recording stays in this tab. Download it to keep a copy. Voluta never uploads your audio.',
                 )}
               </p>
               <p>

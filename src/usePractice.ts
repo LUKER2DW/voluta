@@ -2,6 +2,7 @@ import { t } from './i18n'
 import { voicesFor, dueNotes, isRest } from './ensemble'
 import { useEffect, useRef, useState } from 'react'
 import { sound, emptyReading } from './audio'
+import { PracticeRecorder, type Take } from './recording'
 import { evaluate, Follower, type Attempt, type Result, type Reading } from './analysis'
 import {
   barAt,
@@ -29,7 +30,17 @@ import {
 } from './metronome'
 
 export type Mode = 'study' | 'follow' | 'assess'
-export function usePractice(song: Song, onResult: (result: Result) => void, prefer: number, tolerance = 50) {
+type PracticeOptions = {
+  prefer: number
+  tolerance: number
+  record: boolean
+  onResult: (result: Result) => void
+  onReplay: () => void
+}
+
+export function usePractice(song: Song, { prefer, tolerance, record, onResult, onReplay }: PracticeOptions) {
+  const [take, setTake] = useState<Take | null>(null)
+  const [recorder] = useState(() => new PracticeRecorder(setTake))
   const [mode, setMode] = useState<Mode>('study')
   const [index, setIndex] = useState(0)
   const [beat, setBeat] = useState(0)
@@ -83,10 +94,16 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
     c.bpm = clamp(Math.round(v), 30, 220)
     setBpm(c.bpm)
   }
-  function stop() {
+  function finishTake() {
+    const replay = recorder.active
+    stop()
+    if (replay) onReplay()
+  }
+  function stop(resultId?: string) {
     c.serial++
     c.preview++
     cancelAnimationFrame(c.frame)
+    recorder.finish(resultId)
     sound.stop()
     sound.closeMic()
     setSolo(false)
@@ -134,10 +151,11 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
     () => () => {
       c.serial++
       cancelAnimationFrame(c.frame)
+      recorder.dispose()
       sound.stop()
       sound.closeMic()
     },
-    [c],
+    [c, recorder],
   )
   const range = (limits: Loop | null) => {
     const first = limits ? song.notes.findIndex((_, i) => barAt(song, i) >= limits.first) : 0
@@ -221,6 +239,7 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
     const id = c.serial
     setError('')
     setStatus('preparing')
+    if (take?.state === 'failed') setTake(null)
     const { first, last } = range(limits)
     const assess = mode === 'assess',
       follow = mode === 'follow'
@@ -241,16 +260,28 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
     const follower = new Follower(c.tolerance)
     const attempts: Attempt[] = []
     let current: Attempt | undefined
+    let pendingRecording: MediaStream | undefined
+    let finalNoteAt = 0
+    let lastSoundAt = 0
     setIndex(i)
     setBeat(origin)
     function listen(r: Reading, now: number) {
       if (c.serial !== id || startTime === Infinity) return
       setReading(r)
       if (follow) {
-        const k = follower.hear(r, song.notes, i, last)
+        const k = finalNoteAt ? last : follower.hear(r, song.notes, i, last)
         if (k < 0) return
         if (k >= last && !limits) {
-          stop()
+          // Recognition happens at the attack. Let the last bow stroke ring out.
+          if (recorder.active) {
+            if (!finalNoteAt) {
+              finalNoteAt = now
+              setIndex(last)
+            }
+            if (r.midi) lastSoundAt = now
+            if (now - lastSoundAt < 200 && now - finalNoteAt < 3000) return
+          }
+          finishTake()
           setBeat(finish)
           setMessage(t('Trecho concluído! Todas as notas foram reconhecidas.', 'Passage complete! All notes were recognized.'))
           return
@@ -278,11 +309,15 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
         if (c.serial !== id) return
       }
       if (assess || follow) {
-        const ok = await sound.listen(listen, () => {
+        const stream = await sound.listen(listen, () => {
           stop()
           setError(t('O microfone foi desconectado. Verifique a entrada e tente novamente.', 'Microphone disconnected. Check your input device and try again.'))
         })
-        if (!ok) return
+        if (!stream || c.serial !== id) return
+        if (record && typeof MediaRecorder !== 'undefined') {
+          if (follow) recorder.start(stream, song.name)
+          else pendingRecording = stream
+        }
       }
     } catch (e) {
       if (c.serial === id) {
@@ -302,6 +337,11 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
     previous = performance.now()
     function frame(now: number) {
       if (c.serial !== id) return
+      // Include early attacks without recording the full count-in.
+      if (pendingRecording && now >= startTime - 250) {
+        recorder.start(pendingRecording, song.name)
+        pendingRecording = undefined
+      }
       const base = assess ? bpm : c.bpm
       const speed = position < origin ? entry : base * tempoRatio(song, position)
       const elapsed = Math.max(0, now - previous)
@@ -319,10 +359,11 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
           voices = voicesFor(song, mode, beginning)
           independent = 0
         } else {
-          stop()
+          const result = assess ? evaluate(song, bpm, first, last, attempts) : undefined
+          stop(result?.id)
           setIndex(last)
           setBeat(finish)
-          if (assess) onResult(evaluate(song, bpm, first, last, attempts))
+          if (result) onResult(result)
           return
         }
       }
@@ -361,6 +402,8 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
   }
   return {
     mode,
+    take,
+    discard: () => setTake(null),
     index,
     beat,
     bpm,
@@ -391,7 +434,7 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
     resting: mode !== 'follow' && beat < total(song) && isRest(song, beat),
     reset,
     changePart,
-    toggle: () => (status === 'idle' ? void begin() : stop()),
+    toggle: () => (status === 'idle' ? void begin() : finishTake()),
   }
 }
 export type Practice = ReturnType<typeof usePractice>

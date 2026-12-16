@@ -538,3 +538,88 @@ nav .tabs button {
   font-weight: 700;
   letter-spacing: .04em;
 }
+
+.listening .replay {
+  margin-left: 0;
+}
+.record-option {
+  margin-left: auto;
+  color: var(--ink);
+}
+.record-option label {
+  cursor: pointer;
+  gap: 5px;
+}
+.recording-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.recording-live::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  background: #f26166;
+  border-radius: 50%;
+}
+.listening .listen-toggle {
+  margin-left: 6px;
+}
+.recording-player {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.recording-player audio {
+  width: 100%;
+  min-width: 0;
+}
+.recording-player > .row {
+  justify-content: space-between;
+}
+.recording-player a {
+  text-decoration: none;
+  font-weight: 650;
+}
+.recording-player + .results {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 18px;
+}
+@media (max-width: 760px) {
+  main.wrap:has(> .listening):has(> .workspace:not([hidden])) {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - var(--nav));
+    padding-bottom: 6px;
+  }
+  main.wrap > .listening ~ .workspace {
+    flex: 1;
+    height: auto !important;
+  }
+  .listening {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .listening > span {
+    grid-column: 1 / -1;
+  }
+  .listening .listen-toggle {
+    grid-column: 2;
+    margin-left: auto;
+  }
+  .listening .record-option {
+    margin-left: 0;
+    flex-wrap: wrap;
+  }
+  .listening .replay {
+    grid-column: 1 / -1;
+  }
+  .listening > strong {
+    grid-row: 1;
+    grid-column: 2;
+    text-align: right;
+  }
+  .listening:has(> strong) > span {
+    grid-column: 1;
+  }
+}

@@ -22,6 +22,14 @@ Em **Preferências → Nomes das notas**, você pode escolher o outro sistema se
 4. Abra **Repetir trecho** para escolher os compassos. Em **Acompanhar**, toque uma nota de cada vez e separe os ataques das notas repetidas. Em **Avaliar**, entre após um compasso de contagem e mantenha o pulso.
 5. Consulte **Progresso**. A estimativa considera afinação (65%) e ritmo (35%). O atalho para o compasso mais difícil reduz o andamento para 75%, respeitando o mínimo de 30 BPM.
 
+### Ouvir sua gravação
+
+Em **Acompanhar** ou **Avaliar**, deixe **Gravar** marcado e permita o uso do microfone. O ponto vermelho indica que o áudio está sendo gravado. Em **Avaliar**, a gravação começa logo antes da primeira entrada. Use fones para evitar que o microfone capte o metrônomo e o acompanhamento.
+
+Ao terminar o trecho ou clicar em **Parar**, aperte ▶ para se ouvir. Na avaliação completa, o áudio aparece junto da pontuação. Se fechar a janela, clique em **Ouvir gravação** para abri-la de novo. Em repetição contínua, use **Parar** para terminar.
+
+Só a última gravação fica na aba. Use **Baixar áudio** antes de gravar de novo, recarregar ou fechar a página. **Apagar** remove o áudio e mantém a pontuação. O formato do arquivo depende do navegador. Se a gravação estiver indisponível ou se você desmarcar **Gravar**, a análise das notas continua funcionando.
+
 ### Marcações e mudança de posição
 
 Na vista frontal, as cordas são Sol3, Ré4, Lá4 e Mi5. As fitas marcam 2, 4, 6 e 9 semitons acima da corda solta. Elas ficam fixas. Os dedos de referência mudam conforme a nota e a posição. No menu da câmera, alterne entre 2D e 3D ou esconda as marcações para testar a memória.
@@ -80,6 +88,6 @@ npm ci
 npm run dev
 ```
 
-Abra <http://localhost:5173>. Para converter projetos do MuseScore 4 localmente, instale o MuseScore Studio 4 e [configure o executável](docs/architecture.md#local-import-services). A biblioteca, as preferências e o histórico ficam no navegador, separados por endereço. Guarde seus arquivos originais. O áudio do microfone é analisado no dispositivo, sem gravar ou enviar as execuções.
+Abra <http://localhost:5173>. Para converter projetos do MuseScore 4 localmente, instale o MuseScore Studio 4 e [configure o executável](docs/architecture.md#local-import-services). A biblioteca, as preferências e o histórico ficam no navegador, separados por endereço. Guarde seus arquivos originais. O Voluta processa o áudio neste dispositivo e não o envia a servidores. O histórico salva os resultados sem o áudio.
 
 [Arquitetura, publicação e créditos em inglês](docs/architecture.md)
