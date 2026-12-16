@@ -293,7 +293,7 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
             No MuseScore Studio, use <b>Arquivo → Exportar → MusicXML</b> para preservar as marcações.
             Use apenas partituras que você tem permissão para baixar.{' '}
             {onPages
-              ? 'A importação por link e a conversão de arquivos do MuseScore 4 exigem a versão local.'
+              ? 'A importação por link exige a versão local. Se o arquivo MSCZ ou MSCX for incompatível, exporte em MusicXML.'
               : 'A importação por link usa o LibreScore e traz apenas o MIDI.'}
           </small>
           <small>

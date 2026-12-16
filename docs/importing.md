@@ -32,7 +32,7 @@ See the [MuseScore Studio export handbook](https://handbook.musescore.org/file-m
 | Compressed MusicXML (`.mxl`) | Yes | Yes | Same notation in a smaller package. Import it directly without extracting it. |
 | MIDI (`.mid`, `.midi`) | Yes | Yes | Uses melodic tracks and channels. Page layout, slurs and exact spelling may be lost. Use ticks per quarter note for timing. |
 | MuseScore (`.mscz`, `.mscx`) from older versions | If compatible | If compatible | Voluta uses webmscore in the browser. Re-export as MusicXML if conversion fails. |
-| MuseScore 4 (`.mscz`, `.mscx`) | Export to MusicXML first | Requires MuseScore Studio 4 | The local server calls the installed editor to convert the score. |
+| MuseScore 4 (`.mscz`, `.mscx`) | If compatible | Requires MuseScore Studio 4 | The hosted site can read some early 4.0 files. For newer releases, export MusicXML first. Local Voluta calls the installed editor. |
 | MuseScore.com score URL | Import a downloaded file | MIDI via LibreScore | The link option retrieves a MIDI arrangement. For written markings, use a MusicXML file. |
 
 PDFs, photos, scans, SVGs and audio files such as MP3 or WAV cannot be imported as scores. Renaming a file does not convert its contents.

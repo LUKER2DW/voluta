@@ -283,14 +283,14 @@ export async function convertMuseScore(bytes: Uint8Array, extension: 'mscx' | 'm
   const xml=extension==='mscz'?Object.entries(unpack(bytes)).find(([path])=>/^[^/]+\.mscx$/i.test(path))?.[1]:bytes
   if(!xml)throw Error('Arquivo MuseScore incompleto.')
   const header=new TextDecoder().decode(xml.subarray(0,512))
-  if(/<museScore\s+version=["'][4-9]\./.test(header)){
-    if (onPages) throw Error('Exporte a partitura em MusicXML para importar no navegador.')
+  if(!onPages && /<museScore\s+version=["'][4-9]\./.test(header)){
     const res=await fetch('/api/convert',{method:'POST',headers:{'Content-Type':'application/x-musescore','X-Arco-Convert':'musicxml'},body:new Uint8Array(bytes),signal:AbortSignal.timeout(49000)})
     if(!res.ok)throw Error('A conversão requer o MuseScore Studio 4 local.')
     return res.text()
   }
   const WebMscore = await loadEngraver()
-  const score = await WebMscore.load(extension, bytes, [], false)
+  // Without layout, webmscore can export MusicXML metadata with no measures.
+  const score = await WebMscore.load(extension, bytes)
   try {
     return await score.saveXml()
   } finally {
@@ -338,7 +338,7 @@ export async function importScore(file: File): Promise<Draft> {
       return {...xmlDraft(xml,name),converted:new File([xml],name+'.musicxml',{type:'application/vnd.recordare.musicxml+xml'})}
     } catch {
       throw Error(
-        'Não consegui converter esta versão do MuseScore. Abra o Voluta no servidor local com MuseScore Studio 4 instalado ou exporte em MusicXML.',
+        'Não consegui ler esta partitura. No MuseScore Studio, use Arquivo → Exportar → MusicXML e importe o arquivo exportado.',
       )
     } finally {
       window.clearTimeout(timeout)
