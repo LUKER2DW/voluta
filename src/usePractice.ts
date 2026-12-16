@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { voicesFor, dueNotes, isRest } from './ensemble'
 import { useEffect, useRef, useState } from 'react'
 import { sound, emptyReading } from './audio'
@@ -251,7 +252,7 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
         if (k >= last && !limits) {
           stop()
           setBeat(finish)
-          setMessage('Trecho concluído! Todas as notas foram reconhecidas.')
+          setMessage(t('Trecho concluído! Todas as notas foram reconhecidas.', 'Passage complete! All notes were recognized.'))
           return
         }
         i = k >= last ? first : k + 1
@@ -279,7 +280,7 @@ export function usePractice(song: Song, onResult: (result: Result) => void, pref
       if (assess || follow) {
         const ok = await sound.listen(listen, () => {
           stop()
-          setError('O microfone foi desconectado. Verifique a entrada e tente novamente.')
+          setError(t('O microfone foi desconectado. Verifique a entrada e tente novamente.', 'Microphone disconnected. Check your input device and try again.'))
         })
         if (!ok) return
       }

@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { baseUrl } from './site'
 // Read the melodic presets from FluidR3 Mono. SF3 stores compressed Ogg
 // samples inside RIFF. Only decode the zones actually used by the other parts.
@@ -9,7 +10,7 @@ export function readFont(bytes:ArrayBuffer){
   function scan(start:number,end:number){
     for(let i=start;i+8<=end;){
       const key=String.fromCharCode(...new Uint8Array(bytes,i,4)),length=u32(i+4)
-      if(i+8+length>end)throw Error('Banco de áudio incompleto.')
+      if(i+8+length>end)throw Error(t('Banco de áudio incompleto.', 'Incomplete sound bank.'))
       if(key==='LIST')scan(i+12,i+8+length)
       else chunks[key]={offset:i+8,length}
       i+=8+length+(length%2)
@@ -60,11 +61,11 @@ export function readFont(bytes:ArrayBuffer){
       }
     }
     if(program!==0)return lookupPiano(midi)
-    throw Error('Amostra de acompanhamento indisponível.')
+    throw Error(t('Amostra de acompanhamento indisponível.', 'Accompaniment sample unavailable.'))
   }
   function lookupPiano(midi:number):Zone{
     const closest=[...memo.values()].find(z=>Math.abs(z.root-midi)<7)
-    if(!closest)throw Error('Instrumento sem amostra para essa altura.')
+    if(!closest)throw Error(t('Instrumento sem amostra para essa altura.', 'No sample for this pitch on this instrument.'))
     return closest
   }
 }
@@ -75,7 +76,7 @@ export class Accompaniment{
   async prepare(ctx:AudioContext,requests:{program:number,midi:number}[]){
     if(!requests.length)return
     if(!this.source)this.source=fetch(baseUrl + 'librescore/FluidR3Mono_GM.sf3.wasm').then(async r=>{
-      if(!r.ok)throw Error('Não foi possível carregar os instrumentos de acompanhamento.')
+      if(!r.ok)throw Error(t('Não foi possível carregar os instrumentos de acompanhamento.', 'Could not load the backing instruments.'))
       const bytes=await r.arrayBuffer()
       return {bytes,find:readFont(bytes)}
     }).catch(err=>{this.source=undefined;throw err})

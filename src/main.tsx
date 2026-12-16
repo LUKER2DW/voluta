@@ -1,3 +1,4 @@
+import { initialLanguage, languageDefaults, setLanguage, t } from './i18n'
 import { baseUrl } from './site'
 import { createRoot } from 'react-dom/client'
 import { Sun, Moon } from 'lucide-react'
@@ -41,14 +42,14 @@ import './theme.css'
 import { Original, originalFile } from './Original'
 import Stage from './Stage'
 import Score, { type Loop } from './Score'
-import { barAt, barIndexAt, barStart, clock, fingering, fullName, keyAt, keyName, library, setNoteLetters, tempoRatio, total, type Song } from './music'
+import { barAt, barIndexAt, barStart, clock, fingering, fullName, keyAt, keyName, library as repertoire, localizeSong, setNoteLetters, tempoRatio, total, type Song } from './music'
 import { useCues } from './Engraved'
 import { cuesAt } from './engrave'
 import { usePractice, type Practice, type Mode } from './usePractice'
 import { sound } from './audio'
 import { glyphName } from './notation'
 import { MetroDisplay, MetroPanel } from './Metro'
-import type { Result } from './analysis'
+import { practiceAdvice, type Result } from './analysis'
 import { ImportPanel, Tuner, ResultPanel, History, Options, LoopPanel } from './Panels'
 import { LibraryPage } from './LibraryPage'
 
@@ -64,16 +65,6 @@ type Screen =
   | 'result'
   | 'help'
   | 'original'
-const tabs = [
-  ['library', 'Biblioteca', LibraryBig],
-  ['tuner', 'Afinador', Activity],
-  ['progress', 'Progresso', ChartNoAxesColumn],
-] as const
-const modes = [
-  ['study', 'Estudar', BookOpen],
-  ['follow', 'Acompanhar', Headphones],
-  ['assess', 'Avaliar', Mic],
-] as const
 const defaults = {
   names: true,
   guides: true,
@@ -84,7 +75,7 @@ const defaults = {
   bank: 'solo',
   printed: false,
   tolerance: 50,
-  letters: false,
+  ...languageDefaults('pt-BR'),
 }
 export type Settings = typeof defaults
 
@@ -188,13 +179,13 @@ function Transport({
   const locked = running && p.mode === 'assess'
   const playLabel = running
     ? p.mode === 'study'
-      ? 'Pausar'
-      : 'Parar'
+      ? t('Pausar', 'Pause')
+      : t('Parar', 'Stop')
     : p.mode === 'study'
-      ? 'Reproduzir'
+      ? t('Reproduzir', 'Play')
       : p.mode === 'follow'
-        ? 'Iniciar escuta'
-        : 'Começar avaliação'
+        ? t('Iniciar escuta', 'Start listening')
+        : t('Começar avaliação', 'Start assessment')
   function slider(at: number) {
     p.seekBeat(at)
   }
@@ -203,7 +194,7 @@ function Transport({
       <div className="timeline row">
         <time>{clock((p.beat * 60) / p.bpm)}</time>
         <input
-          aria-label="Andamento da reprodução"
+          aria-label={t('Andamento da reprodução', 'Playback position')}
           type="range"
           min={0}
           max={total(song)}
@@ -219,7 +210,7 @@ function Transport({
         <div className="row volume">
           <button
             className="icon"
-            title={volume ? 'Silenciar' : 'Ativar som'}
+            title={volume ? t('Silenciar', 'Mute') : t('Ativar som', 'Unmute')}
             onClick={() => {
               if (volume) setPrior(volume)
               changeVolume(volume ? 0 : prior)
@@ -241,14 +232,14 @@ function Transport({
         <div className="row playback">
           <button
             className="icon"
-            title="Voltar ao início"
+            title={t('Voltar ao início', 'Back to start')}
             onClick={() => p.seekBeat(p.loop ? barStart(song, p.loop.first) : 0)}
           >
             <RotateCcw />
           </button>
           <button
             className="icon skip"
-            title="Nota anterior"
+            title={t('Nota anterior', 'Previous note')}
             disabled={p.index === 0}
             onClick={() => p.seek(p.index - 1)}
           >
@@ -271,7 +262,7 @@ function Transport({
           </button>
           <button
             className="icon skip"
-            title="Próxima nota"
+            title={t('Próxima nota', 'Next note')}
             disabled={p.index === song.notes.length - 1}
             onClick={() => p.seek(p.index + 1)}
           >
@@ -279,8 +270,8 @@ function Transport({
           </button>
           <button
             className={'icon metro' + (p.metronome ? ' enabled' : '')}
-            title="Metrônomo"
-            aria-label="Metrônomo"
+            title={t('Metrônomo', 'Metronome')}
+            aria-label={t('Metrônomo', 'Metronome')}
             aria-expanded={metroOpen}
             onClick={() => {
               if (!metroOpen && !p.metronome) p.setMetronome(true)
@@ -293,7 +284,7 @@ function Transport({
         <div className="row speed" ref={wrap}>
           <button
             className="icon"
-            aria-label="Diminuir andamento"
+            aria-label={t('Diminuir andamento', 'Decrease tempo')}
             disabled={locked || p.bpm <= 30}
             onClick={() => p.tempo(p.bpm - 1)}
           >
@@ -303,14 +294,14 @@ function Transport({
             className="bpm row"
             disabled={locked}
             onClick={() => setSpeed(!speed)}
-            title="Ajustar andamento"
+            title={t('Ajustar andamento', 'Set tempo')}
           >
             <span className="music-note">♩</span>
             {p.bpm} <small>BPM</small>
           </button>
           <button
             className="icon"
-            aria-label="Aumentar andamento"
+            aria-label={t('Aumentar andamento', 'Increase tempo')}
             disabled={locked || p.bpm >= 220}
             onClick={() => p.tempo(p.bpm + 1)}
           >
@@ -319,7 +310,7 @@ function Transport({
           {speed && !locked && (
             <div className="popup up speed-panel">
               <label>
-                Andamento
+                {t('Andamento', 'Tempo')}
                 <input
                   aria-label="BPM"
                   type="number"
@@ -330,7 +321,7 @@ function Transport({
                 />
               </label>
               <input
-                aria-label="Ajustar andamento"
+                aria-label={t('Ajustar andamento', 'Set tempo')}
                 type="range"
                 min="30"
                 max="220"
@@ -362,30 +353,30 @@ function Listening({ p, song }: { p: Practice; song: Song }) {
   const actual = r.midi ? fullName(r.midi, song.key) : ''
   const text =
     p.mode === 'follow'
-      ? 'Toque a nota indicada para avançar, no seu ritmo. Nas notas repetidas, troque o arco.'
-      : 'Toque no pulso após a contagem. Use fones para ouvir o metrônomo.'
+      ? t('Toque a nota indicada para avançar, no seu ritmo. Nas notas repetidas, troque o arco.', 'Play the highlighted note at your own pace. Change bow direction for repeated notes.')
+      : t('Toque no pulso após a contagem. Use fones para ouvir o metrônomo.', 'Play in time after the count-in. Use headphones for the metronome.')
   const label =
     p.status === 'preparing'
-      ? 'Aguardando microfone…'
+      ? t('Aguardando microfone…', 'Waiting for microphone…')
       : live
-        ? 'Parar'
+        ? t('Parar', 'Stop')
         : p.mode === 'follow'
-          ? 'Iniciar escuta'
-          : 'Começar avaliação'
+          ? t('Iniciar escuta', 'Start listening')
+          : t('Começar avaliação', 'Start assessment')
   return (
     <div className="listening row">
       <AudioLines className="accent" />
       <span>
         {p.message ||
-          (!live ? text : p.count ? 'Prepare-se em ' + p.count : p.resting?'Pausa':'Toque ' + fullName(target, song.key))}
+          (!live ? text : p.count ? t('Prepare-se em ', 'Get ready in ') + p.count : p.resting?t('Pausa', 'Rest'):t('Toque ', 'Play ') + fullName(target, song.key))}
       </span>
       {live && !p.count && (
         <strong className={r.midi && Math.abs(error) <= 15 ? 'good' : ''}>
           {!actual
-            ? 'Ouvindo…'
+            ? t('Ouvindo…', 'Listening…')
             : actual +
               ' · ' +
-              (Math.abs(error) <= 15 ? 'Afinado' : error < 0 ? 'Abaixo' : 'Acima') +
+              (Math.abs(error) <= 15 ? t('Afinado', 'In tune') : error < 0 ? t('Abaixo', 'Flat') : t('Acima', 'Sharp')) +
               ' (' +
               (error > 0 ? '+' : '') +
               error +
@@ -419,7 +410,7 @@ function Modal({ title, close, children }: { title: string; close: () => void; c
       <div className="modal-inner">
         <header>
           <h2>{title}</h2>
-          <button className="icon" aria-label="Fechar" onClick={close}>
+          <button className="icon" aria-label={t('Fechar', 'Close')} onClick={close}>
             <X />
           </button>
         </header>
@@ -436,13 +427,38 @@ function App() {
     const mix=get<{part:number;levels:number[]}|null>('mix.'+s.id,null)
     return mix&&s.tracks?.length===mix.levels?.length?arrange(s,mix.part,mix.levels):s
   }
-  const [song, setSong] = useState(
+  const [settings, setSettings] = useState<Settings>(() => {
+    const saved = get<Partial<Settings>>('settings', {})
+    return { ...defaults, ...saved, ...initialLanguage(saved, navigator.language) }
+  })
+  setLanguage(settings.language)
+  setNoteLetters(settings.letters)
+  const library = useMemo(() => repertoire.map(localizeSong), [settings.language, settings.letters])
+  const [selection, setSong] = useState(
     () => withMix([...library, ...saved].find((s) => s.id === get('song', 'joy')) ?? library[0]),
   )
-  const [settings, setSettings] = useState<Settings>(() => ({ ...defaults, ...get('settings', {}) }))
-  setNoteLetters(settings.letters)
+  const song = useMemo(() => localizeSong(selection), [selection, settings.language, settings.letters])
+  const tabs = [
+    ['library', t('Biblioteca', 'Library'), LibraryBig],
+    ['tuner', t('Afinador', 'Tuner'), Activity],
+    ['progress', t('Progresso', 'Progress'), ChartNoAxesColumn],
+  ] as const
+  const modes = [
+    ['study', t('Estudar', 'Study'), BookOpen],
+    ['follow', t('Acompanhar', 'Follow'), Headphones],
+    ['assess', t('Avaliar', 'Assess'), Mic],
+  ] as const
   const [results, setResults] = useState(() => get<Result[]>('history', []))
   const [result, setResult] = useState<Result | null>(null)
+  function displayResult(r: Result): Result {
+    const piece = library.find((item) => item.id === r.songId)
+    const part = piece?.tracks?.[r.part ?? 0]
+    return {
+      ...r,
+      name: piece ? piece.name + (part ? ' · ' + part.label : '') : r.name,
+      advice: r.feedback ? practiceAdvice(r.feedback, r.count, r.worst, r.bpm, r.latency) : r.advice,
+    }
+  }
   const [metroOpen, setMetroOpen] = useState(false)
   const [prefer, setPrefer] = useState(0)
   const [warning, setWarning] = useState('')
@@ -454,17 +470,17 @@ function App() {
   const position = Math.min(p.beat, total(song) - 0.001)
   const directions = cuesAt(cues, position, barStart(song, barIndexAt(song, position) + 1))
   const titles = {
-    parts: 'Volumes das partes',
-    original: 'Partitura completa',
-    studio: 'Estúdio',
-    library: 'Biblioteca',
-    tuner: 'Afinador',
-    progress: 'Progresso',
-    settings: 'Preferências',
-    import: 'Importar partitura',
-    result: 'Resultado da execução',
-    loop: 'Repetir trecho',
-    help: 'Guia de estudo',
+    parts: t('Volumes das partes', 'Part volumes'),
+    original: t('Partitura completa', 'Full score'),
+    studio: t('Estúdio', 'Studio'),
+    library: t('Biblioteca', 'Library'),
+    tuner: t('Afinador', 'Tuner'),
+    progress: t('Progresso', 'Progress'),
+    settings: t('Preferências', 'Preferences'),
+    import: t('Importar partitura', 'Import score'),
+    result: t('Resultado da execução', 'Assessment results'),
+    loop: t('Repetir trecho', 'Loop measures'),
+    help: t('Guia de estudo', 'Practice guide'),
   }
   // Warm up the engraver (worker and WebAssembly) while the page settles.
   useEffect(() => {
@@ -494,7 +510,7 @@ function App() {
         setSaved((list) => {
           const updated = list.map((x) => (x.id === next.id ? next : x))
           if (!save('library', updated.map((s) => (s.tracks?.length ? { ...s, notes: undefined } : s))))
-            setWarning('Sem espaço local. As mudanças na biblioteca valem apenas nesta sessão.')
+            setWarning(t('Sem espaço local. As mudanças na biblioteca valem apenas nesta sessão.', 'Storage is full. Library changes will last only for this session.'))
           return updated
         })
         const shown = withMix(next)
@@ -509,6 +525,8 @@ function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [song.id])
   useEffect(() => {
+    document.documentElement.lang = settings.language
+    document.title = t('Voluta — Estúdio de violino', 'Voluta — Violin studio')
     document.documentElement.dataset.theme = settings.light ? 'light' : 'dark'
     document
       .querySelector('meta[name="theme-color"]')
@@ -557,12 +575,20 @@ function App() {
   function done(value: Result) {
     const all = [value, ...results].slice(0, 100)
     setResults(all)
-    if (!save('history', all)) setWarning('Sem espaço para salvar o histórico neste navegador.')
+    if (!save('history', all)) setWarning(t('Sem espaço para salvar o histórico neste navegador.', 'This browser has no space left to save your history.'))
     setResult(value)
     setScreen('result')
   }
   function update(changes: Partial<Settings>) {
-    setSettings((s) => ({ ...s, ...changes }))
+    if (changes.language) {
+      setWarning('')
+      p.setError('')
+    }
+    setSettings((s) => ({
+      ...s,
+      ...(changes.language && changes.language !== s.language ? languageDefaults(changes.language) : {}),
+      ...changes,
+    }))
   }
   function select(value: Song) {
     const selected=withMix(value)
@@ -574,7 +600,7 @@ function App() {
   }
   function commit(list: Song[]) {
     if (!save('library', list.map(s=>s.tracks?.length?{...s,notes:undefined}:s)))
-      setWarning('Sem espaço local. As mudanças na biblioteca valem apenas nesta sessão.')
+      setWarning(t('Sem espaço local. As mudanças na biblioteca valem apenas nesta sessão.', 'Storage is full. Library changes will last only for this session.'))
     setSaved(list)
   }
   function practiceBar(value: Result) {
@@ -607,7 +633,7 @@ function App() {
             <img alt="" src={baseUrl + 'voluta.svg'} />
             Voluta
           </button>
-          <button className="track row" onClick={() => open('library')} title="Escolher música">
+          <button className="track row" onClick={() => open('library')} title={t('Escolher música', 'Choose a piece')}>
             {song.cover ? (
               <img className="art" src={song.cover} alt="" />
             ) : (
@@ -659,22 +685,29 @@ function App() {
           <div className="row nav-tools">
             <button
               className="import row"
-              aria-label="Importar partitura"
-              title="Importar partitura"
+              aria-label={t('Importar partitura', 'Import score')}
+              title={t('Importar partitura', 'Import score')}
               onClick={() => open('import')}
             >
               <Upload size={16} />
-              Importar<span> partitura</span>
+              {t('Importar', 'Import')}<span>{t(' partitura', ' score')}</span>
             </button>
             <button
               className="icon theme-switch"
-              title={settings.light ? 'Usar tema escuro' : 'Usar tema claro'}
-              aria-label={settings.light ? 'Usar tema escuro' : 'Usar tema claro'}
+              title={settings.light ? t('Usar tema escuro', 'Use dark theme') : t('Usar tema claro', 'Use light theme')}
+              aria-label={settings.light ? t('Usar tema escuro', 'Use dark theme') : t('Usar tema claro', 'Use light theme')}
               onClick={() => update({ light: !settings.light })}
             >
               {settings.light ? <Moon /> : <Sun />}
             </button>
-            <button className="icon" title="Preferências" onClick={() => open('settings')}>
+            <button
+              className="icon language-switch"
+              title={t('Switch to English', 'Mudar para português do Brasil')}
+              onClick={() => update({ language: settings.language === 'pt-BR' ? 'en-US' : 'pt-BR' })}
+            >
+              {t('EN', 'PT')}
+            </button>
+            <button className="icon" title={t('Preferências', 'Preferences')} onClick={() => open('settings')}>
               <Settings2 />
             </button>
           </div>
@@ -687,7 +720,7 @@ function App() {
             {p.error || warning}
             <button
               className="icon"
-              aria-label="Dispensar"
+              aria-label={t('Dispensar', 'Dismiss')}
               onClick={() => {
                 p.setError('')
                 setWarning('')
@@ -699,7 +732,7 @@ function App() {
         )}
         {screen === 'library' && (
           <LibraryPage
-            songs={[...saved, ...library]}
+            songs={[...saved.map(localizeSong), ...library]}
             selected={song.id}
             select={select}
             remove={(s) => {
@@ -722,14 +755,14 @@ function App() {
               <h1>{titles[screen]}</h1>
               <button className="row" onClick={() => open('studio')}>
                 <X size={16} />
-                Voltar ao estúdio
+                {t('Voltar ao estúdio', 'Back to studio')}
               </button>
             </header>
             <div className={'app-page-body ' + screen}>
               {screen === 'settings' && <Options settings={settings} update={update} help={() => open('help')} />}
               {screen === 'progress' && (
                 <History
-                  results={results}
+                  results={results.map(displayResult)}
                   show={(r) => {
                     setResult(r)
                     open('result')
@@ -818,7 +851,7 @@ function App() {
                     s.original = true
                   } catch {
                     setWarning(
-                      'Não foi possível guardar a partitura completa. A melodia de estudo está disponível.',
+                      t('Não foi possível guardar a partitura completa. A melodia de estudo está disponível.', 'The full score could not be saved. You can still practice the melody.'),
                     )
                   }
                 }
@@ -840,7 +873,7 @@ function App() {
           )}
           {screen === 'result' && result && (
             <ResultPanel
-              result={result}
+              result={displayResult(result)}
               practice={
                 [...library, ...saved].some((s) => s.id === result.songId)
                   ? () => practiceBar(result)
@@ -851,34 +884,45 @@ function App() {
           {screen === 'help' && (
             <div className="stack help">
               <p>
-                <b>Estudar</b> · Clique numa nota da partitura para ouvi-la. O círculo dourado mostra onde
-                tocar. Os outros números servem de referência para a mão esquerda. O zero indica corda solta.
+                <b>{t('Estudar', 'Study')}</b> · {t(
+                  'Clique numa nota da partitura para ouvi-la. O círculo dourado mostra onde tocar. Os outros números servem de referência para a mão esquerda. O zero indica corda solta.',
+                  'Click a note to hear it. The gold circle shows where to play. The other numbers guide your left hand. Zero means an open string.',
+                )}
               </p>
               <p>
-                <b>Fitas fixas</b> · A partir da pestana, as linhas passam por Fá♯ na corda Mi, Fá♯ na Ré,
-                Sol♯ na Ré e Dó♯ na Mi. Ao mudar de posição, os dedos podem mudar de corda para tocar a mesma
-                nota.
+                <b>{t('Fitas fixas', 'Fixed tapes')}</b> · {t(
+                  'As fitas ficam a 2, 4, 6 e 9 semitons da corda solta. Ao mudar de posição, você pode tocar a mesma nota com outro dedo.',
+                  'The tapes mark 2, 4, 6 and 9 semitones above the open string. Shift positions to play the same pitch with another finger.',
+                )}
               </p>
               <p>
-                <b>Metrônomo</b> · Abra o ícone à direita dos controles de reprodução. Escolha Seguir a música
-                para marcar o pulso, Seguir as notas para ouvir cada ataque ou Independente para definir outro
-                compasso e andamento. Desative Som para ver só os pulsos.
+                <b>{t('Metrônomo', 'Metronome')}</b> · {t(
+                  'Abra o ícone ao lado da reprodução. Siga o pulso da música, marque os ataques das notas ou defina um compasso e andamento independentes. Desative Som para ver só os pulsos.',
+                  'Open the metronome beside the playback controls. Follow the beat, click on each note attack or set a separate meter and tempo. Turn off sound for a visual pulse.',
+                )}
               </p>
               <p>
-                <b>Acompanhar</b> · Ative a escuta e toque uma nota por vez, dentro de {settings.tolerance} cents do alvo. Para
-                repetir a nota, separe os ataques. O metrônomo é opcional.
+                <b>{t('Acompanhar', 'Follow')}</b> · {t(
+                  `Toque uma nota por vez, dentro de ${settings.tolerance} cents do alvo. Separe os ataques das notas repetidas. O metrônomo é opcional.`,
+                  `Play one note at a time within ${settings.tolerance} cents of the target. Separate repeated notes with distinct attacks. The metronome is optional.`,
+                )}
               </p>
               <p>
-                <b>Avaliar</b> · Toque após um compasso de contagem. A avaliação considera as entradas
-                detectadas, com peso de 65% para afinação e 35% para ritmo. Use fones durante a escuta.
+                <b>{t('Avaliar', 'Assess')}</b> · {t(
+                  'Toque após um compasso de contagem. A afinação vale 65% e o ritmo, 35%. Use fones durante a escuta.',
+                  'Play after a one-measure count-in. Intonation counts for 65% and rhythm for 35%. Use headphones when the microphone is on.',
+                )}
               </p>
               <p>
-                <b>Teclado</b> · Espaço inicia ou pausa. As setas trocam a nota e M liga o metrônomo.
+                <b>{t('Teclado', 'Keyboard')}</b> · {t(
+                  'Espaço inicia ou pausa. As setas trocam a nota e M liga ou desliga o metrônomo.',
+                  'Press Space to start or pause, the arrow keys to change notes and M to toggle the metronome.',
+                )}
               </p>
-              <p>
-                O áudio é analisado neste dispositivo. Somente as partituras importadas, preferências e
-                resultados ficam salvos no navegador.
-              </p>
+              <p>{t(
+                'O áudio é analisado neste dispositivo. Suas partituras, preferências e resultados ficam salvos no navegador.',
+                'Audio is analyzed on this device. Your scores, preferences and results stay in this browser.',
+              )}</p>
             </div>
           )}
         </Modal>

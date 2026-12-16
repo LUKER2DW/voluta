@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { baseUrl } from './site'
 import { detectPitch, Listener, type Reading } from './analysis'
 import { frequency } from './music'
@@ -161,7 +162,7 @@ class Sound {
             key,
             fetch(baseUrl + folder + '/' + key.replace(/^open:/,'') + '.mp3')
               .then((r) => {
-                if (!r.ok) throw Error('Não foi possível carregar o violino.')
+                if (!r.ok) throw Error(t('Não foi possível carregar o violino.', 'Could not load the violin samples.'))
                 return r.arrayBuffer()
               })
               .then((buf) => ctx.decodeAudioData(buf))
@@ -300,7 +301,7 @@ class Sound {
     const id = this.serial
     const ctx = this.unlock()
     if (!navigator.mediaDevices?.getUserMedia)
-      throw Error('O microfone precisa de localhost ou HTTPS. Abra o Voluta em um endereço seguro.')
+      throw Error(t('O microfone precisa de localhost ou HTTPS. Abra o Voluta em um endereço seguro.', 'The microphone requires localhost or HTTPS. Open Voluta at a secure address.'))
     let stream: MediaStream
     try {
       stream = await navigator.mediaDevices.getUserMedia({
@@ -310,10 +311,10 @@ class Sound {
       const reason = (e as DOMException).name
       throw Error(
         reason === 'NotAllowedError'
-          ? 'O acesso ao microfone foi bloqueado. Permita o microfone nas configurações deste site e tente de novo.'
+          ? t('O acesso ao microfone foi bloqueado. Permita o microfone nas configurações deste site e tente de novo.', 'Microphone access was blocked. Allow it in your site settings and try again.')
           : reason === 'NotFoundError'
-            ? 'Nenhum microfone encontrado. Conecte um dispositivo de entrada e tente de novo.'
-            : 'Não consegui abrir o microfone. Confira se outro aplicativo está usando o dispositivo.',
+            ? t('Nenhum microfone encontrado. Conecte um dispositivo de entrada e tente de novo.', 'No microphone found. Connect an input device and try again.')
+            : t('Não consegui abrir o microfone. Confira se outro aplicativo está usando o dispositivo.', 'Could not start the microphone. Check whether another app is using it.'),
       )
     }
     if (id !== this.serial) {

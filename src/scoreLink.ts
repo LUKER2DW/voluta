@@ -1,3 +1,4 @@
+import { t } from './i18n.ts'
 export function scoreURL(raw: unknown) {
   if (typeof raw !== 'string' || raw.length > 2048) return
   try {
@@ -20,26 +21,28 @@ export function scoreURL(raw: unknown) {
   }
 }
 
-const errors: Record<string, string> = {
-  official: 'Essa edição é oficial. Escolha um arranjo da comunidade.',
-  button:
-    'Não encontrei o botão Download MIDI. Confira se o LibreScore está habilitado na página do MuseScore.',
-  download: 'O botão do LibreScore não concluiu o download. Tente de novo ou abra o arquivo local.',
-  closed: 'A aba do MuseScore foi fechada antes de terminar a importação.',
-  different: 'A página aberta não corresponde à partitura solicitada.',
-  invalid: 'O arquivo retornado não é um MIDI válido de até 8 MB.',
-  open: 'O Tampermonkey não conseguiu abrir a aba do MuseScore.',
-  timeout:
-    'O MuseScore demorou a responder. Abra a partitura no navegador e verifique se o MIDI está disponível.',
+function errors(): Record<string, string> {
+  return {
+    official: t('Essa edição é oficial. Escolha um arranjo da comunidade.', 'This is an official edition. Choose a community arrangement.'),
+    button:
+      t('Não encontrei o botão Download MIDI. Confira se o LibreScore está habilitado na página do MuseScore.', 'Download MIDI is missing. Check that LibreScore is enabled on MuseScore.'),
+    download: t('O botão do LibreScore não concluiu o download. Tente de novo ou abra o arquivo local.', 'LibreScore could not finish the download. Try again or open a local file.'),
+    closed: t('A aba do MuseScore foi fechada antes de terminar a importação.', 'The MuseScore tab closed before the import finished.'),
+    different: t('A página aberta não corresponde à partitura solicitada.', 'The open page does not match the requested score.'),
+    invalid: t('O arquivo retornado não é um MIDI válido de até 8 MB.', 'The returned file must be a valid MIDI file up to 8 MB.'),
+    open: t('O Tampermonkey não conseguiu abrir a aba do MuseScore.', 'Tampermonkey could not open the MuseScore tab.'),
+    timeout:
+      t('O MuseScore demorou a responder. Abra a partitura no navegador e verifique se o MIDI está disponível.', 'MuseScore timed out. Open the score in your browser and check whether MIDI is available.'),
+  }
 }
 export function midiFromMessage(encoded: unknown) {
   if (typeof encoded !== 'string' || encoded.length > 11184812 || !encoded.startsWith('TVRoZA'))
-    throw Error(errors.invalid)
+    throw Error(errors().invalid)
   let binary: string
   try {
     binary = atob(encoded)
   } catch {
-    throw Error(errors.invalid)
+    throw Error(errors().invalid)
   }
   const bytes = Uint8Array.from(binary, (x) => x.charCodeAt(0))
   if (
@@ -47,7 +50,7 @@ export function midiFromMessage(encoded: unknown) {
     bytes.length < 14 ||
     new DataView(bytes.buffer).getUint32(0) !== 0x4d546864
   )
-    throw Error(errors.invalid)
+    throw Error(errors().invalid)
   return bytes
 }
 function post(action: string, id?: string, url?: string) {
@@ -87,7 +90,7 @@ export function requestBrowserMidi(
     const abort = () => {
       done()
       post('cancel', id)
-      reject(Error(errors.timeout))
+      reject(Error(errors().timeout))
     }
     const receive = (e: Event) => {
       const info = response(e)
@@ -95,18 +98,18 @@ export function requestBrowserMidi(
       if (info.action === 'progress') {
         progress(
           info.stage === 'midi'
-            ? 'Baixando MIDI…'
+            ? t('Baixando MIDI…', 'Downloading MIDI…')
             : info.stage === 'reading'
-              ? 'Lendo o arquivo…'
-              : 'Aguardando o LibreScore…',
+              ? t('Lendo o arquivo…', 'Reading file…')
+              : t('Aguardando o LibreScore…', 'Waiting for LibreScore…'),
         )
         return
       }
       if (info.action !== 'result') return
       done()
       try {
-        if (info.error) throw Error(errors[info.error] ?? errors.download)
-        if (info.url !== url) throw Error(errors.different)
+        if (info.error) throw Error(errors()[info.error] ?? errors().download)
+        if (info.url !== url) throw Error(errors().different)
         const data = midiFromMessage(info.midi)
         const title = String(info.fileName || 'MuseScore.mid')
           .replace(/[\\/\u0000-\u001f]/g, ' ')

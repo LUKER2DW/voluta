@@ -14,6 +14,12 @@ Voluta is a React 19 and TypeScript application built with Vite. The browser han
 
 [main.tsx](../src/main.tsx) connects the studio, [library](../src/LibraryPage.tsx), [part mixer](../src/Parts.tsx), [metronome panel](../src/Metro.tsx) and [other controls](../src/Panels.tsx). The [tests](../tests/) run through Node's test runner with `tsx`.
 
+## Language and note names
+
+[i18n.ts](../src/i18n.ts) selects English or Brazilian Portuguese. A fresh browser profile uses English for English browser locales and Brazilian Portuguese otherwise. Existing profiles keep the Portuguese interface and their saved note convention. Switching languages applies that language’s default note names. A later manual selection changes only the notation.
+
+[music.ts](../src/music.ts) formats pitches, finger labels and built-in repertoire while keeping MIDI pitches and the player's own titles intact. New assessment records include the measurements needed to regenerate feedback when the interface language changes. Older records retain the original advice text.
+
 ## Storage and privacy
 
 | Data | Location |

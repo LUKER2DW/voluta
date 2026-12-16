@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { FolderPlus, Folder, LibraryBig, Music2, Pencil, Search, Trash2, Upload } from 'lucide-react'
 import { keyName, measures, type Song } from './music'
 import { usePreview } from './Engraved'
+import { t, locale } from './i18n'
 
 type Shelf = { folders: { id: string; name: string }[]; place: Record<string, string> }
 function readShelf(): Shelf {
@@ -43,7 +44,7 @@ export function LibraryPage({
     }
   }
   function addFolder() {
-    const name = prompt('Nome da pasta')?.trim()
+    const name = prompt(t('Nome da pasta', 'Folder name'))?.trim()
     if (!name) return
     const id = crypto.randomUUID()
     store({ ...shelf, folders: [...shelf.folders, { id, name }] })
@@ -51,7 +52,7 @@ export function LibraryPage({
   }
   function dropFolder(id: string) {
     const folder = shelf.folders.find((f) => f.id === id)
-    if (!folder || !confirm('Apagar a pasta "' + folder.name + '"? As músicas continuam na biblioteca.')) return
+    if (!folder || !confirm(t('Apagar a pasta "', 'Delete folder "') + folder.name + t('"? As músicas continuam na biblioteca.', '"? Your pieces will stay in the library.'))) return
     store({
       folders: shelf.folders.filter((f) => f.id !== id),
       place: Object.fromEntries(Object.entries(shelf.place).filter(([, f]) => f !== id)),
@@ -65,35 +66,35 @@ export function LibraryPage({
     store({ ...shelf, place })
   }
   const shown = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase('pt-BR')
+    const q = query.trim().toLocaleLowerCase(locale())
     const list = songs.filter(
       (s) =>
         (view === 'all' ||
           (view === 'imported' && s.imported) ||
           (view === 'examples' && !s.imported) ||
           shelf.place[s.id] === view) &&
-        (!q || (s.name + ' ' + s.composer).toLocaleLowerCase('pt-BR').includes(q)),
+        (!q || (s.name + ' ' + s.composer).toLocaleLowerCase(locale()).includes(q)),
     )
-    if (order === 'name') list.sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
-    if (order === 'composer') list.sort((a, b) => a.composer.localeCompare(b.composer, 'pt-BR'))
+    if (order === 'name') list.sort((a, b) => a.name.localeCompare(b.name, locale()))
+    if (order === 'composer') list.sort((a, b) => a.composer.localeCompare(b.composer, locale()))
     return list
   }, [songs, view, query, order, shelf])
   const count = (filter: (s: Song) => boolean) => songs.filter(filter).length
   const places = [
-    { id: 'all', name: 'Todas as músicas', count: songs.length },
-    { id: 'imported', name: 'Importadas', count: count((s) => !!s.imported) },
-    { id: 'examples', name: 'Exemplos do Voluta', count: count((s) => !s.imported) },
+    { id: 'all', name: t('Todas as músicas', 'All pieces'), count: songs.length },
+    { id: 'imported', name: t('Importadas', 'Imported'), count: count((s) => !!s.imported) },
+    { id: 'examples', name: t('Exemplos do Voluta', 'Voluta examples'), count: count((s) => !s.imported) },
   ]
   const title =
-    places.find((p) => p.id === view)?.name ?? shelf.folders.find((f) => f.id === view)?.name ?? 'Biblioteca'
+    places.find((p) => p.id === view)?.name ?? shelf.folders.find((f) => f.id === view)?.name ?? t('Biblioteca', 'Library')
   return (
-    <section className="library-page" aria-label="Biblioteca">
+    <section className="library-page" aria-label={t('Biblioteca', 'Library')}>
       <aside className="shelf">
         <h2 className="row">
           <LibraryBig size={20} />
-          Biblioteca
+          {t('Biblioteca', 'Library')}
         </h2>
-        <div className="collections" role="navigation" aria-label="Coleções">
+        <div className="collections" role="navigation" aria-label={t('Coleções', 'Collections')}>
           {places.map((p) => (
             <button key={p.id} className={'place row' + (view === p.id ? ' on' : '')} onClick={() => setView(p.id)}>
               <span>{p.name}</span>
@@ -103,12 +104,12 @@ export function LibraryPage({
         </div>
         <div className="folders">
           <div className="row folders-head">
-            <span>Pastas</span>
-            <button className="icon" title="Nova pasta" aria-label="Nova pasta" onClick={addFolder}>
+            <span>{t('Pastas', 'Folders')}</span>
+            <button className="icon" title={t('Nova pasta', 'New folder')} aria-label={t('Nova pasta', 'New folder')} onClick={addFolder}>
               <FolderPlus size={17} />
             </button>
           </div>
-          {!shelf.folders.length && <p className="hint">Crie pastas para separar repertório, estudos e escalas.</p>}
+          {!shelf.folders.length && <p className="hint">{t('Crie pastas para separar repertório, estudos e escalas.', 'Create folders to organize repertoire, studies, and scales.')}</p>}
           {shelf.folders.map((f) => (
             <div key={f.id} className={'place row folder' + (view === f.id ? ' on' : '')}>
               <button className="row" onClick={() => setView(f.id)}>
@@ -116,7 +117,7 @@ export function LibraryPage({
                 <span>{f.name}</span>
               </button>
               <small>{count((s) => shelf.place[s.id] === f.id)}</small>
-              <button className="icon ghost" title={'Apagar a pasta ' + f.name} onClick={() => dropFolder(f.id)}>
+              <button className="icon ghost" title={t('Apagar a pasta ', 'Delete folder ') + f.name} onClick={() => dropFolder(f.id)}>
                 <Trash2 size={14} />
               </button>
             </div>
@@ -130,44 +131,44 @@ export function LibraryPage({
             <Search size={16} />
             <input
               type="search"
-              placeholder="Buscar por música ou compositor"
+              placeholder={t('Buscar por música ou compositor', 'Search by piece or composer')}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
           </label>
-          <select aria-label="Ordenar" value={order} onChange={(e) => setOrder(e.target.value as typeof order)}>
-            <option value="shelf">Ordem da biblioteca</option>
-            <option value="name">Nome</option>
-            <option value="composer">Compositor</option>
+          <select aria-label={t('Ordenar', 'Sort')} value={order} onChange={(e) => setOrder(e.target.value as typeof order)}>
+            <option value="shelf">{t('Ordem da biblioteca', 'Library order')}</option>
+            <option value="name">{t('Nome', 'Title')}</option>
+            <option value="composer">{t('Compositor', 'Composer')}</option>
           </select>
           <button className="primary row" onClick={upload}>
             <Upload size={16} />
-            Importar partitura
+            {t('Importar partitura', 'Import score')}
           </button>
         </header>
         {!shown.length ? (
           <div className="shelf-empty">
-            <p>{query ? 'Nenhuma música encontrada para "' + query + '".' : 'Esta pasta está vazia.'}</p>
+            <p>{query ? t('Nenhuma música encontrada para "', 'No results for "') + query + '".' : t('Esta pasta está vazia.', 'This folder is empty.')}</p>
             <small>
               {query
-                ? 'Confira a grafia ou busque pelo compositor.'
-                : 'Use "Mover para" em uma música para guardá-la aqui, ou importe uma partitura.'}
+                ? t('Confira a grafia ou busque pelo compositor.', 'Check the spelling or search by composer.')
+                : t('Use "Mover para" em uma música para guardá-la aqui, ou importe uma partitura.', 'Move a piece to this folder or import a score.')}
             </small>
           </div>
         ) : (
           <ul className="covers">
             {shown.map((s) => (
               <li key={s.id} className={'cover-card' + (s.id === selected ? ' current' : '')}>
-                <button className="cover" onClick={() => select(s)} aria-label={'Estudar ' + s.name}>
+                <button className="cover" onClick={() => select(s)} aria-label={t('Estudar ', 'Study ') + s.name}>
                   {s.cover ? <img src={s.cover} alt="" /> : <Preview song={s} />}
-                  {s.id === selected && <em>Aberta</em>}
+                  {s.id === selected && <em>{t('Aberta', 'Open')}</em>}
                 </button>
                 <div className="cover-text">
                   {naming === s.id ? (
                     <input
                       autoFocus
                       defaultValue={s.name}
-                      aria-label="Novo nome"
+                      aria-label={t('Novo nome', 'New title')}
                       onBlur={(e) => {
                         if (e.target.value.trim()) rename(s, e.target.value.trim())
                         setNaming(null)
@@ -182,17 +183,17 @@ export function LibraryPage({
                   )}
                   <span>{s.composer}</span>
                   <small>
-                    {keyName(s)}, {s.meter.join('/')}, {measures(s)} compassos
-                    {s.tracks && s.tracks.length > 1 ? ', ' + s.tracks.length + ' partes' : ''}
+                    {keyName(s)}, {s.meter.join('/')}, {measures(s)} {measures(s) === 1 ? t('compasso', 'measure') : t('compassos', 'measures')}
+                    {s.tracks && s.tracks.length > 1 ? ', ' + s.tracks.length + t(' partes', ' parts') : ''}
                   </small>
                 </div>
                 <div className="row cover-actions">
                   <select
-                    aria-label={'Mover ' + s.name + ' para'}
+                    aria-label={t('Mover ', 'Move ') + s.name + t(' para', ' to')}
                     value={shelf.place[s.id] ?? ''}
                     onChange={(e) => move(s, e.target.value)}
                   >
-                    <option value="">Sem pasta</option>
+                    <option value="">{t('Sem pasta', 'No folder')}</option>
                     {shelf.folders.map((f) => (
                       <option key={f.id} value={f.id}>
                         {f.name}
@@ -201,14 +202,14 @@ export function LibraryPage({
                   </select>
                   {s.imported && (
                     <>
-                      <button className="icon ghost" title={'Renomear ' + s.name} onClick={() => setNaming(s.id)}>
+                      <button className="icon ghost" title={t('Renomear ', 'Rename ') + s.name} onClick={() => setNaming(s.id)}>
                         <Pencil size={15} />
                       </button>
                       <button
                         className="icon ghost"
-                        title={'Remover ' + s.name}
+                        title={t('Remover ', 'Remove ') + s.name}
                         onClick={() => {
-                          if (confirm('Remover "' + s.name + '" da biblioteca?')) remove(s)
+                          if (confirm(t('Remover "', 'Remove "') + s.name + t('" da biblioteca?', '" from the library?'))) remove(s)
                         }}
                       >
                         <Trash2 size={15} />
@@ -230,7 +231,7 @@ function Preview({ song }: { song: Song }) {
   const url = usePreview(song)
   return url ? (
     <span className="score-preview">
-      <img src={url} alt={'Início da partitura de ' + song.name} />
+      <img src={url} alt={t('Início da partitura de ', 'Score preview for ') + song.name} />
     </span>
   ) : (
     <span className="monogram">

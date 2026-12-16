@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import {barList,keyAt,meterLength,octave,stepOf,type Song} from './music'
 import {notation,type Glyph} from './notation'
 import {originalFile} from './Original'
@@ -55,7 +56,7 @@ const divisions=480
 export function reconstructedXML(song:Song){
   const {bars}=notation(song)
   const list=barList(song)
-  const part=escape(song.info||'Violino')
+  const part=escape(song.info||t('Violino', 'Violin'))
   let meter='',key=NaN
   const tempos=[...(song.tempos??[])]
   const measures=bars.map((row,i)=>{
@@ -102,7 +103,7 @@ export function isolatePart(xml:string,partNumber:number,label:string){
   const dom=new DOMParser().parseFromString(xml,'application/xml')
   const parts=[...dom.querySelectorAll('part')]
   const keep=parts[partNumber]
-  if(!keep)throw Error('Parte ausente neste arquivo.')
+  if(!keep)throw Error(t('Parte ausente neste arquivo.', 'This part is missing from the file.'))
   const id=keep.getAttribute('id')
   // Global tempo directions are commonly written on the top staff only.
   if(partNumber>0){
@@ -205,7 +206,7 @@ export async function printSource(song:Song,all:boolean){
   const file=song.original?await originalFile(song.id):undefined
   if(!file||song.transpose||/\.midi?$/i.test(file.name)){
     const xml=reconstructedXML(song)
-    const note=!file?undefined:song.transpose?'Transposta: notação gerada a partir das notas.':'Gerada a partir do MIDI. Ligaduras e articulações podem faltar.'
+    const note=!file?undefined:song.transpose?t('Transposta: notação gerada a partir das notas.', 'Transposed score. Notation was reconstructed from the notes.'):t('Gerada a partir do MIDI. Ligaduras e articulações podem faltar.', 'Reconstructed from MIDI. Slurs, ties and articulations may be missing.')
     return {xml,starts:measureStarts(xml),note}
   }
   const {sourceXml}=await import('./import')

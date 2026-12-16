@@ -1,3 +1,4 @@
+import { t as tr } from './i18n'
 import { onPages } from './site'
 import { parseMidi } from 'midi-file'
 import { loadEngraver } from './webmscore'
@@ -34,7 +35,7 @@ function clean(draft: Draft) {
           n.duration <= 0 ||
           n.at > 16000
         )
-          throw Error('A partitura contém notas ou tempos inválidos.')
+          throw Error(tr('A partitura contém notas ou tempos inválidos.', 'This score contains invalid notes or timing.'))
         const prev = notes.at(-1)
         if (prev && n.at - prev.at < 0.04) continue
         if (prev&&prev.at+prev.duration>n.at)notes[notes.length-1]={...prev,duration:n.at-prev.at}
@@ -42,9 +43,9 @@ function clean(draft: Draft) {
       }
       return { ...t, notes, events:notes.length!==t.notes.length||notes.some((n,i)=>n!==t.notes[i])?t.notes.map(({at,midi,duration})=>({at,midi,duration})):undefined }
     })
-  if (!draft.tracks.length) throw Error('Não encontrei notas melódicas neste arquivo.')
+  if (!draft.tracks.length) throw Error(tr('Não encontrei notas melódicas neste arquivo.', 'No melodic notes were found in this file.'))
   if (!Number.isFinite(draft.bpm + draft.key) || !Number.isInteger(draft.key))
-    throw Error('Andamento ou tonalidade inválidos.')
+    throw Error(tr('Andamento ou tonalidade inválidos.', 'Invalid tempo or key signature.'))
   draft.bpm = clamp(Math.round(draft.bpm), 30, 220)
   draft.key = clamp(draft.key, -7, 7)
   if (
@@ -53,15 +54,15 @@ function clean(draft: Draft) {
     draft.meter[0] > 32 ||
     !Number.isInteger(draft.meter[0])
   )
-    throw Error('Fórmula de compasso incompatível.')
+    throw Error(tr('Fórmula de compasso incompatível.', 'Unsupported time signature.'))
   draft.tracks=numberedTracks(draft.tracks)
   return draft
 }
 export function midiDraft(bytes: Uint8Array, name: string): Draft {
   const data = parseMidi(bytes)
   const ppq = data.header.ticksPerBeat
-  if (!ppq) throw Error('Exporte como MIDI em pulsos por semínima ou como MusicXML.')
-  const draft: Draft = { name, composer: 'Arquivo MIDI', bpm: 100, key: 0, meter: [4, 4], tracks: [] }
+  if (!ppq) throw Error(tr('Exporte como MIDI em pulsos por semínima ou como MusicXML.', 'Export as MIDI with ticks per quarter note or as MusicXML.'))
+  const draft: Draft = { name, composer: tr('Arquivo MIDI', 'MIDI file'), bpm: 100, key: 0, meter: [4, 4], tracks: [] }
   let tempo = false,
     signature = false,
     end = 0
@@ -70,7 +71,7 @@ export function midiDraft(bytes: Uint8Array, name: string): Draft {
     keys = new Map<number, number>()
   data.tracks.forEach((events, index) => {
     let time = 0,
-      label = 'Faixa ' + (index + 1)
+      label = tr('Faixa ', 'Track ') + (index + 1)
     const channels = new Map<number, Note[]>(),
       held = new Map<number, Note>()
     const programs = new Map<number,number>()
@@ -118,7 +119,7 @@ export function midiDraft(bytes: Uint8Array, name: string): Draft {
       }
     }
     for (const [channel, notes] of channels)
-      draft.tracks.push({ label: label + (channels.size > 1 ? ' · canal ' + (channel + 1) : ''), notes,program:programs.get(channel),sourcePart:index,end:time/ppq })
+      draft.tracks.push({ label: label + (channels.size > 1 ? tr(' · canal ', ' · channel ') + (channel + 1) : ''), notes,program:programs.get(channel),sourcePart:index,end:time/ppq })
     for (const notes of channels.values()) for (const n of notes) end = Math.max(end, n.at + n.duration)
   })
   // Measures follow the time signature events, which normally fall on barlines.
@@ -138,18 +139,18 @@ export function midiDraft(bytes: Uint8Array, name: string): Draft {
 function documentFrom(xml: string) {
   const doc = new DOMParser().parseFromString(xml, 'application/xml')
   if (doc.querySelector('parsererror'))
-    throw Error('XML ilegível. Exporte a partitura em MusicXML e tente de novo.')
+    throw Error(tr('XML ilegível. Exporte a partitura em MusicXML e tente de novo.', 'Cannot read this XML. Export the score as MusicXML and try again.'))
   return doc
 }
 export function xmlDraft(xml: string, name: string): Draft {
   const doc = documentFrom(xml)
   if (doc.documentElement.localName !== 'score-partwise')
-    throw Error('Use MusicXML organizado por partes (score-partwise).')
+    throw Error(tr('Use MusicXML organizado por partes (score-partwise).', 'Use partwise MusicXML (score-partwise).'))
   const read = (el: Document | Element, selector: string) =>
     el.querySelector(selector)?.textContent?.trim() || ''
   const draft: Draft = {
     name: read(doc, 'work-title') || read(doc, 'movement-title') || name,
-    composer: read(doc, 'creator[type="composer"]') || 'Partitura importada',
+    composer: read(doc, 'creator[type="composer"]') || tr('Partitura importada', 'Imported score'),
     key: Number(read(doc, 'key fifths')),
     minor: read(doc, 'key mode') === 'minor',
     meter: [Number(read(doc, 'time beats') || 4), Number(read(doc, 'time beat-type') || 4)],
@@ -166,7 +167,7 @@ export function xmlDraft(xml: string, name: string): Draft {
     keys = new Map<number, number>()
   const units: Record<string, number> = { whole: 4, half: 2, quarter: 1, eighth: 0.5, '16th': 0.25 }
   for (const [sourcePart,part] of parts.entries()) {
-    const label = labels.get(part.id) || part.id || 'Melodia'
+    const label = labels.get(part.id) || part.id || tr('Melodia', 'Melody')
     const gm=Number(read(doc.querySelectorAll('score-part')[sourcePart]??part,'midi-program'))
     let divisions = 1,
       time = 0,
@@ -274,18 +275,18 @@ function unpack(bytes: Uint8Array) {
     filter: (entry) => {
       expanded += entry.originalSize
       if (expanded > 32 * 1024 * 1024)
-        throw Error('Arquivo compactado muito grande. Exporte só a parte de violino.')
+        throw Error(tr('Arquivo compactado muito grande. Exporte só a parte de violino.', 'This archive is too large. Export just the violin part.'))
       return /\.(musicxml|xml|mscx)$/i.test(entry.name)
     },
   })
 }
 export async function convertMuseScore(bytes: Uint8Array, extension: 'mscx' | 'mscz') {
   const xml=extension==='mscz'?Object.entries(unpack(bytes)).find(([path])=>/^[^/]+\.mscx$/i.test(path))?.[1]:bytes
-  if(!xml)throw Error('Arquivo MuseScore incompleto.')
+  if(!xml)throw Error(tr('Arquivo MuseScore incompleto.', 'Incomplete MuseScore file.'))
   const header=new TextDecoder().decode(xml.subarray(0,512))
   if(!onPages && /<museScore\s+version=["'][4-9]\./.test(header)){
     const res=await fetch('/api/convert',{method:'POST',headers:{'Content-Type':'application/x-musescore','X-Arco-Convert':'musicxml'},body:new Uint8Array(bytes),signal:AbortSignal.timeout(49000)})
-    if(!res.ok)throw Error('A conversão requer o MuseScore Studio 4 local.')
+    if(!res.ok)throw Error(tr('A conversão requer o MuseScore Studio 4 local.', 'Conversion requires a local installation of MuseScore Studio 4.'))
     return res.text()
   }
   const WebMscore = await loadEngraver()
@@ -304,7 +305,7 @@ function mxlText(bytes: Uint8Array) {
   const filePath =
     meta && documentFrom(strFromU8(meta)).querySelector('rootfile')?.getAttribute('full-path')
   const path = filePath || Object.keys(parts).find((s) => !s.startsWith('META-INF/'))
-  if (!path || !parts[path]) throw Error('Partitura ausente no MXL.')
+  if (!path || !parts[path]) throw Error(tr('Partitura ausente no MXL.', 'No score found in this MXL file.'))
   return strFromU8(parts[path])
 }
 
@@ -315,11 +316,11 @@ export async function sourceXml(file: File) {
   if (ext === 'musicxml' || ext === 'xml') return strFromU8(bytes)
   if (ext === 'mxl') return mxlText(bytes)
   if (ext === 'mscz' || ext === 'mscx') return convertMuseScore(bytes, ext)
-  throw Error('Este arquivo não guarda a notação impressa.')
+  throw Error(tr('Este arquivo não guarda a notação impressa.', 'This file does not contain printed notation.'))
 }
 
 export async function importScore(file: File): Promise<Draft> {
-  if (file.size > 8 * 1024 * 1024) throw Error('Escolha um arquivo de até 8 MB.')
+  if (file.size > 8 * 1024 * 1024) throw Error(tr('Escolha um arquivo de até 8 MB.', 'Choose a file up to 8 MB.'))
   const name = file.name.replace(/\.[^.]*$/, '')
   const ext = file.name.split('.').pop()?.toLowerCase()
   const bytes = new Uint8Array(await file.arrayBuffer())
@@ -338,11 +339,11 @@ export async function importScore(file: File): Promise<Draft> {
       return {...xmlDraft(xml,name),converted:new File([xml],name+'.musicxml',{type:'application/vnd.recordare.musicxml+xml'})}
     } catch {
       throw Error(
-        'Não consegui ler esta partitura. No MuseScore Studio, use Arquivo → Exportar → MusicXML e importe o arquivo exportado.',
+        tr('Não consegui ler esta partitura. No MuseScore Studio, use Arquivo → Exportar → MusicXML e importe o arquivo exportado.', 'Cannot read this score. In MuseScore Studio, choose File → Export → MusicXML and import the exported file.'),
       )
     } finally {
       window.clearTimeout(timeout)
     }
   }
-  throw Error('Selecione um arquivo MIDI, MusicXML, MXL, MSCZ ou MSCX.')
+  throw Error(tr('Selecione um arquivo MIDI, MusicXML, MXL, MSCZ ou MSCX.', 'Select a MIDI, MusicXML, MXL, MSCZ or MSCX file.'))
 }

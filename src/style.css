@@ -2441,17 +2441,17 @@ dialog:has(.edition) {
   text-align: center;
 }
 @media (max-width: 1360px) {
-  .sheet-tools:has([aria-label='Abrir partitura completa']) .loop span {
+  .sheet-tools:has(.original-button) .loop span {
     display: none;
   }
 }
 @media (max-width: 1120px) {
-  .sheet-tools:has([aria-label='Abrir partitura completa']) button[role='switch'] {
+  .sheet-tools:has(.original-button) button[role='switch'] {
     display: none;
   }
 }
 @media (max-width: 420px) {
-  .sheet header:has([aria-label='Abrir partitura completa']) strong {
+  .sheet header:has(.original-button) strong {
     display: none;
   }
 }

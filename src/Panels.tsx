@@ -20,6 +20,7 @@ import {
   frequency,
   fullName,
   keyName,
+  noteName,
   measures,
   strings,
   total,
@@ -32,6 +33,7 @@ import type { Result } from './analysis'
 import {playable,ensembleLength} from './ensemble'
 import { sound, emptyReading } from './audio'
 import { discoverHelper, requestBrowserMidi, scoreURL } from './scoreLink'
+import { t, locale } from './i18n'
 
 export function Library({
   songs,
@@ -60,8 +62,8 @@ export function Library({
         <Search size={18} />
         <input
           type="search"
-          placeholder="Buscar por música ou compositor"
-          aria-label="Buscar música"
+          placeholder={t('Buscar por música ou compositor', 'Search by piece or composer')}
+          aria-label={t('Buscar música', 'Search pieces')}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
@@ -86,30 +88,30 @@ export function Library({
               <time>{clock((total(s) * 60) / s.bpm)}</time>
             </button>
             {s.imported && (
-              <button className="icon delete" title="Excluir da biblioteca" onClick={() => setConfirm(s.id)}>
+              <button className="icon delete" title={t('Excluir da biblioteca', 'Remove from library')} onClick={() => setConfirm(s.id)}>
                 <Trash2 size={15} />
               </button>
             )}
             {confirm === s.id && (
               <div className="confirm row">
-                Excluir esta música? <button onClick={() => setConfirm('')}>Cancelar</button>
+                {t('Excluir esta música? ', 'Remove this piece? ')}<button onClick={() => setConfirm('')}>{t('Cancelar', 'Cancel')}</button>
                 <button
                   onClick={() => {
                     setConfirm('')
                     remove(s)
                   }}
                 >
-                  Excluir
+                  {t('Excluir', 'Remove')}
                 </button>
               </div>
             )}
           </div>
         ))}
-        {!filtered.length && <p>Nenhuma música encontrada. Tente outro nome ou importe uma partitura.</p>}
+        {!filtered.length && <p>{t('Nenhuma música encontrada. Tente outro nome ou importe uma partitura.', 'No pieces found. Try another name or import a score.')}</p>}
       </div>
       <button className="primary" onClick={upload}>
         <Upload size={17} />
-        Importar partitura
+        {t('Importar partitura', 'Import score')}
       </button>
     </div>
   )
@@ -154,7 +156,7 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
       setShift(0)
       setDraft(data)
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Arquivo inválido. Tente exportar de novo pelo MuseScore.')
+      setError(e instanceof Error ? e.message : t('Arquivo inválido. Tente exportar de novo pelo MuseScore.', 'Invalid file. Try exporting it again from MuseScore.'))
     } finally {
       setLoading(false)
       if (input.current) input.current.value = ''
@@ -164,7 +166,7 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
     if (fetching || loading) return
     const input = scoreURL(url)
     if (!input) {
-      setError('Cole o endereço HTTPS de uma partitura da comunidade do MuseScore.')
+      setError(t('Cole o endereço HTTPS de uma partitura da comunidade do MuseScore.', 'Paste the HTTPS link to a score on the MuseScore community site.'))
       return
     }
     setError('')
@@ -173,14 +175,14 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
     controller.current = task
     try {
       if (helper) {
-        setProgress('Abrindo partitura…')
+        setProgress(t('Abrindo partitura…', 'Opening score…'))
         const file = await requestBrowserMidi(input, task.signal, setProgress)
         if (!task.signal.aborted) await load(file, true)
         return
       }
       const response = await fetch('/api/musescore', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'Accept-Language': locale() },
         body: JSON.stringify({ url: input }),
         signal: task.signal,
       })
@@ -188,7 +190,7 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
         const body = await response.json().catch(() => null)
         throw Error(
           body?.error ||
-            'A importação por link precisa do servidor local do Voluta. Você também pode escolher um arquivo.',
+            t('A importação por link precisa do servidor local do Voluta. Você também pode escolher um arquivo.', 'Link import requires the local Voluta server. You can also choose a file.'),
         )
       }
       const name = decodeURIComponent(response.headers.get('X-Score-Name') || 'MuseScore.mid')
@@ -236,7 +238,7 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
               }}
             >
               <label>
-                Link do MuseScore
+                {t('Link do MuseScore', 'MuseScore link')}
                 <input
                   type="text"
                   inputMode="url"
@@ -248,24 +250,24 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
                 />
               </label>
               <button className="primary" disabled={loading || fetching || !url.trim()}>
-                {fetching ? (helper ? progress : 'Buscando no MuseScore…') : 'Importar por link'}
+                {fetching ? (helper ? progress : t('Buscando no MuseScore…', 'Searching MuseScore…')) : t('Importar por link', 'Import from link')}
               </button>
               {fetching && (
                 <button type="button" onClick={() => controller.current?.abort()}>
-                  Cancelar importação
+                  {t('Cancelar importação', 'Cancel import')}
                 </button>
               )}
               {helper ? (
                 <small className="good">
-                  Auxiliar conectado. O LibreScore abre a partitura em uma aba temporária.
+                  {t('Auxiliar conectado. O LibreScore abre a partitura em uma aba temporária.', 'Helper connected. LibreScore opens the score in a temporary tab.')}
                 </small>
               ) : (
                 <small>
-                  Já usa o LibreScore no Tampermonkey?{' '}
+                  {t('Já usa o LibreScore no Tampermonkey?', 'Already using LibreScore in Tampermonkey?')}{' '}
                   <a href="/arco-midi.user.js" target="_blank" rel="noreferrer">
-                    Instale o auxiliar do Voluta
+                    {t('Instale o auxiliar do Voluta', 'Install the Voluta helper')}
                   </a>{' '}
-                  e recarregue esta página para importar pelo navegador.
+                  {t('e recarregue esta página para importar pelo navegador.', 'and reload this page to import in your browser.')}
                 </small>
               )}
             </form>
@@ -286,73 +288,82 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
             }}
           >
             <FileMusic size={36} />
-            <b>{loading ? 'Lendo partitura…' : 'Escolha ou arraste um arquivo'}</b>
-            <small>MIDI, MusicXML, MXL, MSCZ ou MSCX · até 8 MB</small>
+            <b>{loading ? t('Lendo partitura…', 'Reading score…') : t('Escolha ou arraste um arquivo', 'Choose or drop a file')}</b>
+            <small>{t('MIDI, MusicXML, MXL, MSCZ ou MSCX · até 8 MB', 'MIDI, MusicXML, MXL, MSCZ, or MSCX · up to 8 MB')}</small>
           </button>
           <small>
-            No MuseScore Studio, use <b>Arquivo → Exportar → MusicXML</b> para preservar as marcações.
-            Use apenas partituras que você tem permissão para baixar.{' '}
+            {t('No MuseScore Studio, use ', 'In MuseScore Studio, use ')}<b>{t('Arquivo → Exportar → MusicXML', 'File → Export → MusicXML')}</b>{t(' para preservar as marcações. ', ' to preserve the markings. ')}
+            {t('Use apenas partituras que você tem permissão para baixar. ', 'Only use scores you have permission to download. ')}
             {onPages
-              ? 'A importação por link exige a versão local. Se o arquivo MSCZ ou MSCX for incompatível, exporte em MusicXML.'
-              : 'A importação por link usa o LibreScore e traz apenas o MIDI.'}
+              ? t('A importação por link exige a versão local. Se o arquivo MSCZ ou MSCX for incompatível, exporte em MusicXML.', 'Link import requires the local version. If the MSCZ or MSCX file is incompatible, export it as MusicXML.')
+              : t('A importação por link usa o LibreScore e traz apenas o MIDI.', 'Link import uses LibreScore and provides MIDI only.')}
           </small>
           <small>
-            <a href="https://github.com/LUKER2DW/voluta/blob/main/docs/importing.md" target="_blank" rel="noreferrer">
-              Guia do MuseScore e LibreScore (em inglês)
+            <a href={t('https://github.com/LUKER2DW/voluta/blob/main/README.pt-BR.md#importar-partituras', 'https://github.com/LUKER2DW/voluta/blob/main/docs/importing.md')} target="_blank" rel="noreferrer">
+              {t('Guia do MuseScore e LibreScore', 'MuseScore and LibreScore guide')}
             </a>
             {' · '}
-            <a href={baseUrl + 'first-shift.musicxml'} download>Baixar exemplo MusicXML</a>
+            <a href={baseUrl + 'first-shift.musicxml'} download>{t('Baixar exemplo MusicXML', 'Download MusicXML example')}</a>
           </small>
         </>
       )}
       {draft && line && (
         <>
           <label>
-            Nome da música
+            {t('Nome da música', 'Piece title')}
             <input value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
           </label>
           <label>
-            Pauta para estudar
+            {t('Pauta para estudar', 'Part to study')}
             <select value={track} onChange={(e) => setTrack(+e.target.value)}>
-              {draft.tracks.map((t, i) => (
+              {draft.tracks.map((track, i) => (
                 <option key={i} value={i}>
-                  {t.label} ({t.notes.length} notas)
+                  {track.label} ({track.notes.length} {track.notes.length === 1 ? t('nota', 'note') : t('notas', 'notes')})
                 </option>
               ))}
             </select>
           </label>
           <label>
-            Transposição
+            {t('Transposição', 'Transposition')}
             <select value={shift} onChange={(e) => setShift(+e.target.value)}>
               {[-24, -12, 0, 12, 24].map((n) => (
                 <option key={n} value={n}>
                   {n
-                    ? (n < 0 ? '−' : '+') + Math.abs(n / 12) + ' oitava' + (Math.abs(n) === 24 ? 's' : '')
-                    : 'Altura original'}
+                    ? (n < 0 ? '−' : '+') + Math.abs(n / 12) + t(' oitava', ' octave') + (Math.abs(n) === 24 ? 's' : '')
+                    : t('Altura original', 'Original pitch')}
                 </option>
               ))}
             </select>
           </label>
-          <p>{draft.tracks.length>1?'Todas as '+draft.tracks.length+' partes ficarão disponíveis. Use Partes para escolher o que ouvir. ':''}O dedilhado segue a nota mais aguda de cada acorde.</p>
+          <p>
+            {draft.tracks.length > 1 && t(
+              `As ${draft.tracks.length} partes ficarão disponíveis. Escolha o acompanhamento em Ouço. `,
+              `All ${draft.tracks.length} parts will be available. Choose backing parts under I hear. `,
+            )}
+            {t('O dedilhado segue a nota mais aguda de cada acorde.', 'Fingering follows the highest note in each chord.')}
+          </p>
           {invalid && (
             <p className="error">
-              A parte ultrapassa a extensão de Sol3 a Si6. Ajuste a oitava ou escolha outra voz.
+              {t(
+                `A parte ultrapassa a extensão de ${fullName(55)} a ${fullName(95)}. Ajuste a oitava ou escolha outra voz.`,
+                `This part exceeds the ${fullName(55)}–${fullName(95)} range. Adjust the octave or choose another part.`,
+              )}
             </p>
           )}
           {line.notes.length > 12000 && (
-            <p className="error">Escolha uma parte menor, com até 12 mil notas.</p>
+            <p className="error">{t('Escolha uma parte menor, com até 12 mil notas.', 'Choose a shorter part with up to 12,000 notes.')}</p>
           )}
           {source.current && !/\.midi?$/i.test(source.current.name) && !shift && (
-            <small>A vista impressa preserva as indicações do arquivo e permite alternar entre sua parte e a grade completa.</small>
+            <small>{t('A vista impressa preserva as indicações do arquivo e permite alternar entre sua parte e a grade completa.', 'The printed view preserves the score markings and lets you switch between your part and the full score.')}</small>
           )}
           <button
             className="primary"
             disabled={invalid || !draft.name.trim() || line.notes.length > 12000}
             onClick={confirm}
           >
-            Adicionar à biblioteca
+            {t('Adicionar à biblioteca', 'Add to library')}
           </button>
-          <button onClick={() => setDraft(null)}>Escolher outro arquivo</button>
+          <button onClick={() => setDraft(null)}>{t('Escolher outro arquivo', 'Choose another file')}</button>
         </>
       )}
     </div>
@@ -394,7 +405,7 @@ export function Tuner({ reference, change }: { reference: number; change: (v: nu
         (r) => setReading(r),
         () => {
           stop()
-          setError('A entrada de áudio foi desconectada.')
+          setError(t('A entrada de áudio foi desconectada.', 'Audio input was disconnected.'))
         },
       )
       setListening(ok)
@@ -417,10 +428,10 @@ export function Tuner({ reference, change }: { reference: number; change: (v: nu
         <strong>{note ? fullName(note) : '—'}</strong>
         <span>
           {reading.midi
-            ? reading.hz.toFixed(1) + ' Hz · ' + (cents > 0 ? '+' : '') + cents + ' ¢'
+            ? reading.hz.toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' Hz · ' + (cents > 0 ? '+' : '') + cents.toLocaleString(locale()) + ' ¢'
             : selected
-              ? frequency(note, reference).toFixed(1) + ' Hz'
-              : 'Toque uma nota por vez'}
+              ? frequency(note, reference).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + ' Hz'
+              : t('Toque uma nota por vez', 'Play one note at a time')}
         </span>
         <div className="meter">
           {Array.from({ length: 41 }, (_, i) => (
@@ -436,17 +447,17 @@ export function Tuner({ reference, change }: { reference: number; change: (v: nu
         <b>
           {!reading.midi
             ? listening
-              ? 'Ouvindo…'
-              : 'Microfone desligado'
+              ? t('Ouvindo…', 'Listening…')
+              : t('Microfone desligado', 'Microphone off')
             : accurate
-              ? 'Afinado'
+              ? t('Afinado', 'In tune')
               : cents > 0
-                ? 'Agudo · abaixe a nota'
-                : 'Grave · suba a nota'}
+                ? t('Agudo · abaixe a nota', 'Sharp · lower the pitch')
+                : t('Grave · suba a nota', 'Flat · raise the pitch')}
         </b>
       </div>
       <label className="row">
-        Lá de referência
+        {t(noteName(69) + ' de referência', 'Reference ' + noteName(69))}
         <select value={reference} onChange={(e) => change(+e.target.value)}>
           {[415, 432, 438, 439, 440, 441, 442, 443, 444].map((v) => (
             <option key={v} value={v}>
@@ -464,11 +475,11 @@ export function Tuner({ reference, change }: { reference: number; change: (v: nu
         {pending || listening ? (
           <>
             <Square size={16} />
-            {pending ? 'Cancelar' : 'Parar escuta'}
+            {pending ? t('Cancelar', 'Cancel') : t('Parar escuta', 'Stop listening')}
           </>
         ) : (
           <>
-            <Mic size={18} /> Ativar microfone
+            <Mic size={18} /> {t('Ativar microfone', 'Enable microphone')}
           </>
         )}
       </button>
@@ -480,9 +491,9 @@ export function Tuner({ reference, change }: { reference: number; change: (v: nu
         }}
       >
         <Volume2 size={17} />
-        Ouvir {fullName(note || 69)}
+        {t('Ouvir', 'Hear')} {fullName(note || 69)}
       </button>
-      <small>O áudio é processado aqui e não é gravado.</small>
+      <small>{t('O áudio é processado aqui e não é gravado.', 'Audio is processed here and is not recorded.')}</small>
     </div>
   )
 }
@@ -499,47 +510,57 @@ export function Options({
   return (
     <div className="stack opts">
       <label>
-        Som do violino
-        <select value={s.bank} onChange={(e) => update({ bank: e.target.value })}>
-          <option value="solo">Solo por corda</option>
-          <option value="vibrato">Solo com vibrato</option>
+        {t('Idioma', 'Language')}
+        <select
+          value={s.language}
+          onChange={(e) => update({ language: e.target.value === 'en-US' ? 'en-US' : 'pt-BR' })}
+        >
+          <option value="pt-BR" lang="pt-BR">Português (Brasil)</option>
+          <option value="en-US" lang="en">English</option>
         </select>
       </label>
       <label>
-        Nomes das notas
+        {t('Som do violino', 'Violin sound')}
+        <select value={s.bank} onChange={(e) => update({ bank: e.target.value })}>
+          <option value="solo">{t('Solo por corda', 'Solo by string')}</option>
+          <option value="vibrato">{t('Solo com vibrato', 'Solo with vibrato')}</option>
+        </select>
+      </label>
+      <label>
+        {t('Nomes das notas', 'Note names')}
         <select value={s.letters ? 'letters' : 'latin'} onChange={(e) => update({ letters: e.target.value === 'letters' })}>
           <option value="latin">Dó, Ré, Mi</option>
           <option value="letters">C, D, E</option>
         </select>
       </label>
       <label>
-        Tolerância da escuta
+        {t('Tolerância da escuta', 'Listening tolerance')}
         <select value={s.tolerance} onChange={(e) => update({ tolerance: +e.target.value })}>
-          <option value={30}>Rigorosa · 30 cents</option>
-          <option value={50}>Normal · 50 cents</option>
-          <option value={75}>Flexível · 75 cents</option>
+          <option value={30}>{t('Rigorosa · 30 cents', 'Strict · 30 cents')}</option>
+          <option value={50}>{t('Normal · 50 cents', 'Normal · 50 cents')}</option>
+          <option value={75}>{t('Flexível · 75 cents', 'Flexible · 75 cents')}</option>
         </select>
       </label>
       <label>
-        Tema
+        {t('Tema', 'Theme')}
         <select
           value={s.light ? 'light' : 'dark'}
           onChange={(e) => update({ light: e.target.value === 'light' })}
         >
-          <option value="dark">Escuro</option>
-          <option value="light">Claro</option>
+          <option value="dark">{t('Escuro', 'Dark')}</option>
+          <option value="light">{t('Claro', 'Light')}</option>
         </select>
       </label>
       <label>
-        Exibir nomes das notas
+        {t('Exibir nomes das notas', 'Show note names')}
         <input type="checkbox" checked={s.names} onChange={(e) => update({ names: e.target.checked })} />
       </label>
       <label>
-        Mostrar os outros dedos
+        {t('Mostrar os outros dedos', 'Show other fingers')}
         <input type="checkbox" checked={s.guides} onChange={(e) => update({ guides: e.target.checked })} />
       </label>
       <label>
-        Comprimento da corda
+        {t('Comprimento da corda', 'String length')}
         <select value={s.scale} onChange={(e) => update({ scale: +e.target.value })}>
           {[328, 325, 310, 285, 260, 235].map((v) => (
             <option key={v} value={v}>
@@ -549,19 +570,21 @@ export function Options({
         </select>
       </label>
       <p>
-        Use a distância entre a pestana e o cavalete para estimar onde apoiar cada dedo. As posições sugeridas
-        servem de guia. Confirme a afinação de ouvido ou no afinador.
+        {t(
+          'Use a distância entre a pestana e o cavalete para estimar onde apoiar cada dedo. Confirme a afinação de ouvido ou no afinador.',
+          'Use the distance from the nut to the bridge to estimate finger placement. Check the pitch by ear or with the tuner.',
+        )}
       </p>
       <button className="primary" onClick={help}>
         <CircleHelp size={18} />
-        Guia de estudo e atalhos
+        {t('Guia de estudo e atalhos', 'Study guide and shortcuts')}
       </button>
       <small>
-        Conversão por{' '}
+        {t('Conversão por ', 'Conversion by ')}{' '}
         <a href="https://github.com/LibreScore/webmscore" target="_blank" rel="noreferrer">
           LibreScore
         </a>
-        . Violino por corda de Leonid Iogansen,{' '}
+        {t('. Violino por corda de Leonid Iogansen, ', '. Solo violin samples by Leonid Iogansen, ')}{' '}
         <a
           href="https://theremin.music.uiowa.edu/MIS-Pitches-2012/MISViolin2012.html"
           target="_blank"
@@ -569,7 +592,7 @@ export function Options({
         >
           University of Iowa
         </a>
-        . Violino com vibrato de Sam Gossner e Simon Dalzell,{' '}
+        {t('. Violino com vibrato de Sam Gossner e Simon Dalzell, ', '. Violin with vibrato by Sam Gossner and Simon Dalzell, ')}{' '}
         <a href="https://github.com/sgossner/VSCO-2-CE" target="_blank" rel="noreferrer">
           VS Chamber Orchestra Community Edition
         </a>{' '}
@@ -601,11 +624,11 @@ export function LoopPanel({
   return (
     <div className="stack">
       <p>
-        Escolha os compassos de 1 a {measures(song)}. Em Avaliar, o trecho é tocado uma vez por tentativa.
+        {t('Escolha os compassos de 1 a ', 'Choose measures 1 to ')}{measures(song)}{t('. Em Avaliar, o trecho é tocado uma vez por tentativa.', '. In Assess mode, the passage plays once per attempt.')}
       </p>
       <div className="row loop-inputs">
         <label>
-          Primeiro compasso
+          {t('Primeiro compasso', 'First measure')}
           <input
             type="number"
             min={1}
@@ -615,7 +638,7 @@ export function LoopPanel({
           />
         </label>
         <label>
-          Último compasso
+          {t('Último compasso', 'Last measure')}
           <input
             type="number"
             min={1}
@@ -627,13 +650,13 @@ export function LoopPanel({
       </div>
       {!ok && (
         <p role="alert" className="error">
-          Escolha um intervalo em ordem que contenha ao menos uma nota.
+          {t('Escolha um intervalo em ordem que contenha ao menos uma nota.', 'Choose an ordered range containing at least one note.')}
         </p>
       )}
       <button className="primary" disabled={!ok} onClick={() => apply({ first, last })}>
-        Repetir trecho
+        {t('Repetir trecho', 'Loop measures')}
       </button>
-      {loop && <button onClick={() => apply(null)}>Desativar repetição</button>}
+      {loop && <button onClick={() => apply(null)}>{t('Desativar repetição', 'Turn off repeat')}</button>}
     </div>
   )
 }
@@ -650,26 +673,28 @@ export function History({
     return (
       <div className="stack empty">
         <Gauge size={44} />
-        <b>Seu primeiro ensaio</b>
+        <b>{t('Seu primeiro ensaio', 'Your first assessment')}</b>
         <p>
-          Escolha Avaliar e toque junto com a partitura. Você verá sua pontuação, o compasso que mais precisa
-          de atenção e sugestões para praticar.
+          {t(
+            'Escolha Avaliar e toque junto com a partitura. Você verá sua pontuação, o compasso que mais precisa de atenção e sugestões para praticar.',
+            'Choose Assess and play along. You’ll see your score, the measure that needs the most attention and suggestions for practice.',
+          )}
         </p>
         <button className="primary" onClick={start}>
-          Ir para avaliação
+          {t('Ir para avaliação', 'Go to assessment')}
         </button>
       </div>
     )
   return (
     <div className="stack">
-      <p>Últimas avaliações salvas neste navegador</p>
+      <p>{t('Últimas avaliações salvas neste navegador', 'Recent assessments saved in this browser')}</p>
       {results.map((r) => (
         <button className="row history" key={r.id} onClick={() => show(r)}>
           <strong>{r.score}</strong>
           <span className="truncate">
             <b>{r.name}</b>
             <small>
-              {new Date(r.date).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })} · {r.bpm}{' '}
+              {new Date(r.date).toLocaleString(locale(), { dateStyle: 'short', timeStyle: 'short' })} · {r.bpm}{' '}
               BPM
             </small>
           </span>
@@ -691,10 +716,10 @@ export function ResultPanel({ result: r, practice }: { result: Result; practice?
           <small>/100</small>
         </strong>
         <div>
-          <b>Afinação {r.intonation}%</b>
-          <b>Ritmo {r.rhythm}%</b>
+          <b>{t('Afinação ', 'Intonation ')}{r.intonation}%</b>
+          <b>{t('Ritmo ', 'Rhythm ')}{r.rhythm}%</b>
           <small>
-            {r.correct} de {r.count} notas dentro de ±25 cents
+            {r.correct}{t(' de ', ' of ')}{r.count}{t(' notas dentro de ±25 cents', ' notes within ±25 cents')}
           </small>
         </div>
       </div>
@@ -702,12 +727,11 @@ export function ResultPanel({ result: r, practice }: { result: Result; practice?
         <p key={text}>{text}</p>
       ))}
       <small>
-        Estimativa por entrada detectada. Afinação vale 65% e ritmo, 35%. Ruído e latência do microfone podem
-        afetar o resultado.
+        {t('Estimativa por entrada detectada. Afinação vale 65% e ritmo, 35%. Ruído e latência do microfone podem afetar o resultado.', 'Estimate based on detected input. Intonation counts for 65% and rhythm for 35%. Noise and microphone latency may affect the result.')}
       </small>
       {practice && (
         <button className="primary" onClick={practice}>
-          Estudar compasso {r.worst} mais devagar
+          {t('Estudar compasso ', 'Practice measure ')}{r.worst}{t(' mais devagar', ' more slowly')}
         </button>
       )}
     </div>

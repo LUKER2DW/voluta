@@ -3,6 +3,7 @@ import { SlidersHorizontal, Volume2, VolumeX } from 'lucide-react'
 import { playable, arrange } from './ensemble'
 import type { Song } from './music'
 import type { Mode } from './usePractice'
+import { t as tr } from './i18n'
 
 const levelsOf = (song: Song) => song.levels ?? song.tracks!.map((_, i) => (i === (song.part ?? 0) ? 1 : 0))
 
@@ -34,18 +35,18 @@ export function PartsBar({
   return (
     <div className="parts-bar">
       <label className="row part-pick">
-        <span>Você toca</span>
-        <select aria-label="Parte que você toca" value={part} onChange={(e) => choose(+e.target.value)}>
+        <span>{tr('Você toca', 'You play')}</span>
+        <select aria-label={tr('Parte que você toca', 'Part you play')} value={part} onChange={(e) => choose(+e.target.value)}>
           {tracks.map((t, i) => (
             <option key={i} value={i} disabled={!playable(t)}>
               {t.label}
-              {!playable(t) ? ' · fora da extensão' : ''}
+              {!playable(t) ? (tr(' · fora da extensão', ' · out of range')) : ''}
             </option>
           ))}
         </select>
       </label>
-      <div className="row hear" role="group" aria-label="Partes que você ouve">
-        <span>Ouço</span>
+      <div className="row hear" role="group" aria-label={tr('Partes que você ouve', 'Parts you hear')}>
+        <span>{tr('Ouço', 'I hear')}</span>
         {tracks.map((t, i) => {
           const own = i === part
           const silent = muted || (mode === 'assess' && own)
@@ -59,19 +60,19 @@ export function PartsBar({
               title={
                 silent
                   ? muted
-                    ? 'Em Acompanhar, só o microfone é usado'
-                    : 'Na avaliação, sua parte fica em silêncio'
-                  : (levels[i] > 0 ? 'Silenciar ' : 'Ouvir ') + (own ? 'a sua parte como guia' : t.label)
+                    ? tr('Em Acompanhar, só o microfone é usado', 'In Follow mode, only the microphone is used')
+                    : tr('Na avaliação, sua parte fica em silêncio', 'Your part is muted during assessment')
+                  : (levels[i] > 0 ? tr('Silenciar ', 'Mute ') : tr('Ouvir ', 'Hear ')) + (own ? tr('a sua parte como guia', 'your part as a guide') : t.label)
               }
               onClick={() => toggle(i)}
             >
               {on ? <Volume2 size={14} /> : <VolumeX size={14} />}
-              {own ? 'Minha parte (guia)' : t.label}
+              {own ? tr('Minha parte (guia)', 'My part (guide)') : t.label}
             </button>
           )
         })}
       </div>
-      <button className="icon" title="Volumes das partes" aria-label="Volumes das partes" onClick={mixer}>
+      <button className="icon" title={tr('Volumes das partes', 'Part volumes')} aria-label={tr('Volumes das partes', 'Part volumes')} onClick={mixer}>
         <SlidersHorizontal size={17} />
       </button>
     </div>
@@ -86,19 +87,18 @@ export function Mixer({ song, mode, apply }: { song: Song; mode: Mode; apply: (s
   return (
     <div className="stack part-editor">
       <p>
-        Ajuste o volume de cada parte. Você toca <b>{tracks[part].label}</b>; ouvir a própria parte ajuda a
-        aprender, e as demais acompanham.
+        {tr('Ajuste o volume de cada parte. Você toca ', 'Adjust each part’s volume. You play ')}<b>{tracks[part].label}</b>{tr('. Use a sua parte como guia e as demais como acompanhamento.', '. Use your part as a guide and the others as accompaniment.')}
       </p>
       <div className="mix-lanes">
         {tracks.map((t, i) => (
           <div key={i} className={'mix-lane' + (i === part ? ' chosen' : '')}>
             <div>
               <b>{t.label}</b>
-              {i === part && <small>Minha parte · guia</small>}
+              {i === part && <small>{tr('Minha parte · guia', 'My part · guide')}</small>}
             </div>
             <button
               className={'icon' + (levels[i] > 0 ? ' audible' : '')}
-              title={(levels[i] ? 'Silenciar ' : 'Ouvir ') + t.label}
+              title={(levels[i] ? tr('Silenciar ', 'Mute ') : tr('Ouvir ', 'Hear ')) + t.label}
               onClick={() => set(i, levels[i] > 0 ? 0 : 0.8)}
             >
               {levels[i] > 0 ? <Volume2 /> : <VolumeX />}
@@ -107,7 +107,7 @@ export function Mixer({ song, mode, apply }: { song: Song; mode: Mode; apply: (s
               type="range"
               min={0}
               max={100}
-              aria-label={'Volume de ' + t.label}
+              aria-label={tr('Volume de ', 'Volume for ') + t.label}
               value={Math.round(100 * levels[i])}
               style={{ '--fill': levels[i] * 100 + '%' } as CSSProperties}
               onChange={(e) => set(i, +e.target.value / 100)}
@@ -118,10 +118,10 @@ export function Mixer({ song, mode, apply }: { song: Song; mode: Mode; apply: (s
       </div>
       <small>
         {mode === 'follow'
-          ? 'Em Acompanhar, as partes ficam em silêncio e o Voluta só escuta o microfone.'
+          ? tr('Em Acompanhar, as partes ficam em silêncio e o Voluta só escuta o microfone.', 'In Follow mode, parts are muted and Voluta listens only to the microphone.')
           : mode === 'assess'
-            ? 'Na avaliação, sua parte fica em silêncio. Use fones para ouvir as demais.'
-            : 'As mudanças valem na próxima vez que você tocar.'}
+            ? tr('Na avaliação, sua parte fica em silêncio. Use fones para ouvir as demais.', 'Your part is muted during assessment. Use headphones to hear the others.')
+            : tr('As mudanças valem na próxima vez que você tocar.', 'Changes take effect the next time you play.')}
       </small>
     </div>
   )

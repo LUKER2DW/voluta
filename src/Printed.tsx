@@ -5,6 +5,7 @@ import type WebMscore from 'webmscore'
 import type { Positions } from 'webmscore/schemas'
 import { barLength, clamp, type Song } from './music'
 import { boxes, cursorAt, printSource, type Box } from './printing'
+import { t } from './i18n'
 
 type Sheet = {
   pages: string[]
@@ -77,7 +78,7 @@ export default function Printed({
         setError(
           e instanceof Error && e.message
             ? e.message
-            : 'Não foi possível gerar a partitura impressa. A vista de estudo continua disponível.',
+            : t('Não foi possível gerar a partitura impressa. A vista de estudo continua disponível.', 'Could not generate the printed score. The study view is still available.'),
         )
     })
     return () => {
@@ -149,7 +150,7 @@ export default function Printed({
       {!sheet && !error && (
         <p className="print-wait row">
           <LoaderCircle className="spin" size={18} />
-          Gravando a partitura…
+          {t('Gravando a partitura…', 'Engraving score…')}
         </p>
       )}
       {sheet?.pages.map((url, page) => {
@@ -166,7 +167,7 @@ export default function Printed({
                 marginTop: (-100 * f.top) / wide + '%',
               }}
             >
-              <img src={url} alt={'Partitura, página ' + (page + 1)} draggable={false} />
+              <img src={url} alt={t('Partitura, página ', 'Score, page ') + (page + 1)} draggable={false} />
               {box && box.page === page && (
                 <>
                   <div
@@ -198,7 +199,7 @@ export default function Printed({
       {sheet && sheet.pages.length < sheet.count && (
         <p className="print-wait row">
           <LoaderCircle className="spin" size={16} />
-          Página {sheet.pages.length + 1} de {sheet.count}…
+          {t('Página ', 'Page ')}{sheet.pages.length + 1}{t(' de ', ' of ')}{sheet.count}…
         </p>
       )}
     </div>

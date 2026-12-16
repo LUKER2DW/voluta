@@ -1,3 +1,4 @@
+import { t, isEnglish } from './i18n'
 import { baseUrl } from './site'
 export type Marking = {
   letter?: number
@@ -66,7 +67,9 @@ export function handPoints(f: Fingering) {
     active: finger === f.finger,
   }))
 }
-export const fingers = ['Solta', 'Indicador', 'Médio', 'Anelar', 'Mínimo']
+const fingers = ['Solta', 'Indicador', 'Médio', 'Anelar', 'Mínimo']
+const englishFingers = ['Open', 'Index', 'Middle', 'Ring', 'Little']
+export const fingerName = (index: number) => (isEnglish() ? englishFingers : fingers)[index]
 // Note names follow the reader's preference: solfège (Dó, Ré) or letters (C, D).
 const latin = ['Dó', 'Ré', 'Mi', 'Fá', 'Sol', 'Lá', 'Si'],
   letter = ['C', 'D', 'E', 'F', 'G', 'A', 'B']
@@ -95,7 +98,7 @@ export const frequency = (midi: number, reference = 440) => reference * 2 ** ((m
 export const pitchMidi = (hz: number, reference = 440) => 69 + 12 * Math.log2(hz / reference)
 export const distance = (semitones: number, scale = 328) => scale * (1 - 2 ** (-semitones / 12))
 export const keyName = (song: Song) =>
-  noteName((song.key * 7 + 120 + (song.minor ? 9 : 0)) % 12, song.key) + (song.minor ? ' menor' : ' maior')
+  noteName((song.key * 7 + 120 + (song.minor ? 9 : 0)) % 12, song.key) + (song.minor ? t(' menor', ' minor') : t(' maior', ' major'))
 export const meterLength = (meter: [number, number]) => (meter[0] * 4) / meter[1]
 /** Length of the opening measure. Use the bar functions below for positions. */
 export const barLength = (song: Song) => meterLength(song.meter)
@@ -392,3 +395,52 @@ const entries=[0,8,16].map((delay,i)=>({
   label:'Violino '+(i+1),program:40,notes:round.notes.map(n=>({...n,at:n.at+delay}))
 }))
 library.splice(1,0,{...round,tracks:entries,levels:[1,0,0],part:1,notes:entries[1].notes,info:'Violino 2',length:48})
+
+// Keep the identity, notes, selected part and mix when changing presentation.
+// Titles and credits supplied by the player stay in their original language.
+export function trackLabel(label: string) {
+  return label
+    .replace(/^(Violino|Violin)(?=\s|$)/i, t('Violino', 'Violin'))
+    .replace(/^(Violoncelo|Violoncello|Cello)(?=\s|$)/i, t('Violoncelo', 'Cello'))
+    .replace(/^(Faixa|Track) (?=\d+)/, t('Faixa ', 'Track '))
+    .replace(/ · (canal|channel) (?=\d+$)/, t(' · canal ', ' · channel '))
+    .replace(/^(Melodia|Melody)$/, t('Melodia', 'Melody'))
+}
+
+export function localizeSong(song: Song): Song {
+  const source = song.imported ? undefined : library.find((item) => item.id === song.id)
+  let name = song.name
+  let composer = source?.composer ?? song.composer
+  if (source) {
+    const key = keyName(song)
+    switch (source.id) {
+      case 'joy': name = t(source.name, 'Ode to Joy'); break
+      case 'round':
+        name = t(source.name, 'Brother John')
+        composer = t(source.composer, 'Traditional round')
+        break
+      case 'star':
+        name = t(source.name, 'Twinkle, Twinkle, Little Star')
+        composer = t(source.composer, 'Traditional French melody')
+        break
+      case 'bach': name = t('Minueto em ', 'Minuet in ') + key; break
+      case 'canon': name = t('Cânone em ', 'Canon in ') + noteName(62); break
+      case 'd-scale':
+      case 'g-scale':
+        name = t('Escala de ' + key, key + ' scale')
+        composer = source.id === 'd-scale' ? t('Uma oitava', 'One octave') : t('Duas oitavas', 'Two octaves')
+        break
+      case 'shift':
+        name = t(source.name, 'Position shifts')
+        composer = t('Estudo na corda ' + noteName(76), noteName(76) + ' string study')
+        break
+    }
+  } else if (composer === 'Arquivo MIDI' || composer === 'MIDI file') {
+    composer = t('Arquivo MIDI', 'MIDI file')
+  } else if (composer === 'Partitura importada' || composer === 'Imported score') {
+    composer = t('Partitura importada', 'Imported score')
+  }
+  const tracks = song.tracks?.map((track) => ({ ...track, label: trackLabel(track.label) }))
+  const info = song.info && trackLabel(song.info)
+  return { ...song, name, composer, tracks, info }
+}

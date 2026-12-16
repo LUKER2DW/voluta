@@ -1,3 +1,4 @@
+import { t } from './i18n'
 import { barAt, clamp, fullName, pitchMidi, scoreMs, type Note, type Song } from './music'
 
 export type Reading = {
@@ -208,7 +209,19 @@ export type Attempt = {
   /** Pitch, in cents from `midi`, sampled over the first part of the note. */
   samples?: number[]
 }
+type Feedback = {
+  missed: number
+  wrong: number
+  sharp: number
+  flat: number
+  early: number
+  late: number
+  note?: number
+  key: number
+}
+
 export type Result = {
+  feedback?: Feedback
   part?: number
   id: string
   songId: string
@@ -337,39 +350,7 @@ export function evaluate(song: Song, bpm: number, first: number, last: number, e
   rhythm = Math.round((100 * rhythm) / count)
   const worst = [...penalties].sort((a, b) => b[1] - a[1])[0][0]
   const note = [...mistakes].sort((a, b) => b[1] - a[1])[0]?.[0]
-  const advice: string[] = []
-  if (missed === count)
-    advice.push(
-      'Nenhuma entrada coincidiu com a partitura. Confira o microfone no afinador e toque uma nota de cada vez.',
-    )
-  else {
-    if (missed)
-      advice.push(
-        `Não reconheci ${missed} de ${count} notas. Isole o compasso ${worst} e repita a ${Math.max(30, Math.round(bpm * 0.75))} BPM.`,
-      )
-    if (wrong)
-      advice.push(`${wrong} ${wrong > 1 ? 'notas soaram' : 'nota soou'} em outra altura. Confira os dedos indicados no violino.`)
-    if (sharp + flat)
-      advice.push(
-        sharp > flat
-          ? 'As notas tenderam ao agudo. Nas notas presas, aproxime o dedo um pouco da pestana.'
-          : 'As notas tenderam ao grave. Nas notas presas, deslize o dedo um pouco em direção ao cavalete.',
-      )
-    if (note)
-      advice.push('Pratique ' + fullName(note, song.key) + ' no afinador até manter a indicação no centro.')
-    if (late + early)
-      advice.push(
-        late >= early
-          ? 'Algumas entradas atrasaram. Prepare o próximo dedo antes do clique.'
-          : 'Algumas entradas se adiantaram. Espere o clique para iniciar o movimento do arco.',
-      )
-    if (Math.abs(latency) >= 90)
-      advice.push(
-        `Descontei um atraso constante de ${Math.abs(latency)} ms entre o clique e o seu som. Fones Bluetooth costumam causar isso.`,
-      )
-    if (advice.length === (Math.abs(latency) >= 90 ? 1 : 0))
-      advice.unshift('Ótima precisão. Experimente subir 5 BPM e manter a mesma regularidade.')
-  }
+  const feedback = { missed, wrong, sharp, flat, early, late, note, key: song.key }
   return {
     id: crypto.randomUUID(),
     songId: song.id,
@@ -382,10 +363,63 @@ export function evaluate(song: Song, bpm: number, first: number, last: number, e
     rhythm,
     correct,
     count,
-    advice,
+    feedback,
+    advice: practiceAdvice(feedback, count, worst, bpm, latency),
     worst,
     first,
     last,
     latency,
   }
+}
+
+// Keep the measurements so previous takes can be read in either language.
+export function practiceAdvice(data: Feedback, count: number, worst: number, bpm: number, latency = 0) {
+  const { missed, wrong, sharp, flat, early, late, note, key } = data
+  if (missed === count)
+    return [t(
+      'Nenhuma entrada coincidiu com a partitura. Confira o microfone no afinador e toque uma nota de cada vez.',
+      'No attacks matched the score. Check the microphone in the tuner and play one note at a time.',
+    )]
+
+  const advice: string[] = []
+  if (missed) {
+    const slower = Math.max(30, Math.round(bpm * 0.75))
+    advice.push(t(
+      `Não reconheci ${missed} de ${count} notas. Isole o compasso ${worst} e repita a ${slower} BPM.`,
+      `Missed ${missed} of ${count} notes. Loop measure ${worst} at ${slower} BPM.`,
+    ))
+  }
+  if (wrong)
+    advice.push(t(
+      `${wrong} ${wrong > 1 ? 'notas soaram' : 'nota soou'} em outra altura. Confira os dedos indicados no violino.`,
+      `${wrong} ${wrong === 1 ? 'note was' : 'notes were'} off pitch. Check the fingering on the violin.`,
+    ))
+  if (sharp + flat)
+    advice.push(sharp > flat
+      ? t('As notas tenderam ao agudo. Nas notas presas, aproxime o dedo um pouco da pestana.',
+          'You tended to play sharp. On stopped notes, move your finger a little closer to the nut.')
+      : t('As notas tenderam ao grave. Nas notas presas, deslize o dedo um pouco em direção ao cavalete.',
+          'You tended to play flat. On stopped notes, move your finger a little closer to the bridge.'))
+  if (note) {
+    const pitch = fullName(note, key)
+    advice.push(t(
+      `Pratique ${pitch} no afinador até manter a indicação no centro.`,
+      `Practice ${pitch} with the tuner until the indicator stays centered.`,
+    ))
+  }
+  if (late + early)
+    advice.push(late >= early
+      ? t('Algumas entradas atrasaram. Prepare o próximo dedo antes do clique.',
+          'Some notes started late. Prepare your next finger before the click.')
+      : t('Algumas entradas se adiantaram. Espere o clique para iniciar o movimento do arco.',
+          'Some notes started early. Wait for the click to start your bow stroke.'))
+  if (!advice.length)
+    advice.push(t('Ótima precisão. Experimente subir 5 BPM e manter a mesma regularidade.',
+      'Great accuracy. Try going up 5 BPM and keeping the same steady pulse.'))
+  if (Math.abs(latency) >= 90)
+    advice.push(t(
+      `Descontei um atraso constante de ${Math.abs(latency)} ms entre o clique e o seu som. Fones Bluetooth costumam causar isso.`,
+      `Adjusted for a consistent ${Math.abs(latency)} ms delay between the click and your playing. Bluetooth headphones can cause this.`,
+    ))
+  return advice
 }

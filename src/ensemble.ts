@@ -1,8 +1,8 @@
-import {endOf, fingering, indexAt, isDownbeat, type Note,type Song, type Track} from './music'
+import {trackLabel, endOf, fingering, indexAt, isDownbeat, type Note,type Song, type Track} from './music'
 
 export function numberedTracks(tracks:Track[]){
   const counts=new Map<string,number>()
-  const display=tracks.map(t=>t.label.trim().replace(/^Violin(?=\s|$)/i,'Violino').replace(/^Violoncello(?=\s|$)/i,'Violoncelo'))
+  const display = tracks.map((track) => trackLabel(track.label.trim()))
   for(const name of display)counts.set(name,(counts.get(name)||0)+1)
   const order=new Map<string,number>()
   return tracks.map((t,i)=>{

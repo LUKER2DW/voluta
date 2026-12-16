@@ -16,7 +16,7 @@ import {
 import {
   clamp,
   distance,
-  fingers,
+  fingerName,
   handPoints,
   noteName,
   octave,
@@ -26,6 +26,7 @@ import {
 import type { Dot, Pose, createInstrument } from './instrument'
 import stills from './still.json'
 import { dynamicText, type cuesAt } from './engrave'
+import { t, locale } from './i18n'
 const initial: Pose = { turn: 0, tilt: 0, vertical: true, whole: false, zoom: 1 }
 type Props = {
   resting:boolean
@@ -153,13 +154,14 @@ export default function Stage({
   const toggle = (key: string) => setPanel(panel === key ? '' : key)
   const zoom = (v: number) => setPose((p) => ({ ...p, zoom: clamp(p.zoom + v, 0.65, 1.65) }))
   const activeName = label + octave(midi)
-  const placing = fing.finger ? fingers[fing.finger] : 'Corda solta'
+  const positionName = (n: number) => n + t('ª', ['', 'st', 'nd', 'rd'][n] ?? 'th')
+  const placing = fing.finger ? fingerName(fing.finger) : t('Corda solta', 'Open string')
   const choices = [
-    ['Vista frontal', initial],
-    ['Violino 3D', { ...initial, tilt: -0.38 }],
+    [t('Vista frontal', 'Front view'), initial],
+    [t('Violino 3D', '3D violin'), { ...initial, tilt: -0.38 }],
     ['Horizontal', { ...initial, vertical: false, turn: 0.07, tilt: -0.45 }],
-    ['Corpo do violino', { ...initial, whole: true, body: true }],
-    ['Violino inteiro', { ...initial, whole: true }],
+    [t('Corpo do violino', 'Violin body'), { ...initial, whole: true, body: true }],
+    [t('Violino inteiro', 'Whole violin'), { ...initial, whole: true }],
   ] as const
   const inPlace = flatMode || (pose.vertical && !pose.whole && Math.abs(pose.turn) < 0.14)
   // Size by projected finger spacing. The number of screen pixels per
@@ -172,15 +174,15 @@ export default function Stage({
   const labelSize=clamp(gap-2,14,24)
   const info = (
     <div className="stage-info">
-      {resting?<span className="pitch rest-pitch">Pausa</span>:<button className="pitch" onClick={() => hear(midi, fing.string)} title={'Ouvir ' + activeName}>
+      {resting?<span className="pitch rest-pitch">{t('Pausa', 'Rest')}</span>:<button className="pitch" onClick={() => hear(midi, fing.string)} title={t('Ouvir ', 'Hear ') + activeName}>
         {label}
         <sub>{octave(midi)}</sub>
         <Volume2 size={19} />
       </button>}
 
       <div className="detail">
-        <small>Corda</small>
-        <span className="string-map" aria-label={'Corda ' + noteName(fing.string)}>
+        <small>{t('Corda', 'String')}</small>
+        <span className="string-map" aria-label={t('Corda ', 'String ') + noteName(fing.string)}>
           {strings.map((s) => (
             <i key={s} className={s === fing.string ? 'on' : ''}>
               {noteName(s)}
@@ -189,41 +191,41 @@ export default function Stage({
         </span>
       </div>
       <div className="detail menu-wrap">
-        <small>Dedo</small>
+        <small>{t('Dedo', 'Finger')}</small>
         <button onClick={() => toggle('tip')}>
-          {fing.finger ? fing.finger + 'º · ' + placing : 'Solta'} <Info size={14} />
+          {fing.finger ? fing.finger + t('º · ', ' · ') + placing : t('Solta', 'Open')} <Info size={14} />
         </button>
         {panel === 'tip' && (
           <div className="popup position-tip">
-            <button className="icon closer" onClick={() => setPanel('')} aria-label="Fechar">
+            <button className="icon closer" onClick={() => setPanel('')} aria-label={t('Fechar', 'Close')}>
               <X size={16} />
             </button>
             <strong>
-              {activeName} na corda {noteName(fing.string)}
+              {activeName} {t('na corda ' + noteName(fing.string), 'on the ' + noteName(fing.string) + ' string')}
             </strong>
             <p>
               {fing.finger
-                ? 'Apoie o dedo ' +
+                ? t('Apoie o dedo ', 'Place your ') +
                   placing.toLowerCase() +
-                  ' a cerca de ' +
-                  (distance(fing.offset, scale) / 10).toFixed(1).replace('.', ',') +
-                  ' cm da pestana, em direção ao cavalete. Confira o som com o afinador.'
-                : 'Toque a corda solta, sem pressioná-la com a mão esquerda.'}
+                  t(' a cerca de ', ' finger about ') +
+                  (distance(fing.offset, scale) / 10).toLocaleString(locale(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) +
+                  t(' cm da pestana, em direção ao cavalete. Confira o som com o afinador.', ' cm from the nut, toward the bridge. Check the pitch with the tuner.')
+                : t('Toque a corda solta, sem pressioná-la com a mão esquerda.', 'Play the open string without pressing it with your left hand.')}
             </p>
             <button className="row" onClick={() => hear(midi, fing.string)}>
-              <Volume2 size={16} /> Ouvir referência
+              <Volume2 size={16} /> {t('Ouvir referência', 'Hear reference pitch')}
             </button>
           </div>
         )}
       </div>
       <div className="detail cue-detail">
-        <small>Indicações</small>
-        <span className="cues row" aria-label="Indicações em vigor">
+        <small>{t('Indicações', 'Markings')}</small>
+        <span className="cues row" aria-label={t('Indicações em vigor', 'Current markings')}>
           {directions.tempo && !/^[♩♪𝅗𝅥𝅝]/u.test(directions.tempo.label) && (
             <span className="cue tempo">{directions.tempo.label}</span>
           )}
           {directions.dynamic && (
-            <span className="cue dynamic" title={'Dinâmica ' + directions.dynamic.label}>
+            <span className="cue dynamic" title={t('Dinâmica ', 'Dynamic ') + directions.dynamic.label}>
               {dynamicText(directions.dynamic.label)}
             </span>
           )}
@@ -240,13 +242,13 @@ export default function Stage({
         </span>
       </div>
       <div className="detail menu-wrap">
-        <small>Posição</small>
-        <button title="Preferência de posição" onClick={() => toggle('hand')}>
-          {fing.position}ª <ChevronDown size={15} />
+        <small>{t('Posição', 'Position')}</small>
+        <button title={t('Preferência de posição', 'Position preference')} onClick={() => toggle('hand')}>
+          {positionName(fing.position)} <ChevronDown size={15} />
         </button>
         {panel === 'hand' && (
           <div className="popup positions">
-            <span>Posição preferida</span>
+            <span>{t('Posição preferida', 'Preferred position')}</span>
             <div>
               {[0, 1, 2, 3, 4, 5, 6, 7].map((n) => (
                 <button
@@ -257,11 +259,11 @@ export default function Stage({
                     setPanel('')
                   }}
                 >
-                  {n ? n + 'ª' : 'Auto'}
+                  {n ? positionName(n) : 'Auto'}
                 </button>
               ))}
             </div>
-            <small>Quando a nota estiver fora do alcance, o Voluta sugere a posição mais próxima.</small>
+            <small>{t('Quando a nota estiver fora do alcance, o Voluta sugere a posição mais próxima.', 'When a note is out of reach, Voluta suggests the nearest position.')}</small>
           </div>
         )}
       </div>
@@ -273,7 +275,7 @@ export default function Stage({
       <section
         ref={root}
         className={'stage' + (expanded ? ' expanded' : '') + (pose.whole ? ' whole' : '')}
-        aria-label="Violino interativo"
+        aria-label={t('Violino interativo', 'Interactive violin')}
       >
         {flatMode && size[1] > 0 && (
           <img
@@ -289,7 +291,7 @@ export default function Stage({
           />
         )}
         {!flatMode && <canvas
-          aria-label={'Espelho do violino, ' + activeName + ' na corda ' + noteName(fing.string)}
+          aria-label={t('Espelho do violino, ', 'Violin fingerboard, ') + activeName + t(' na corda ', ' on string ') + noteName(fing.string)}
           ref={canvas}
           onPointerDown={(e) => {
             drag.current = { x: e.clientX, y: e.clientY, pose }
@@ -332,7 +334,7 @@ export default function Stage({
               ? pose.whole?'0 0 0 1.5px #271602b3, 0 1px 4px #0006':'0 0 0 2px #ffb6567d, 0 0 10px #ffaa4059'
               :'0 1px 3px #0006'
           }
-          const title = 'Ouvir ' + written + octave(pitch) + ' · ' + fingers[dot.finger]
+          const title = t('Ouvir ', 'Hear ') + written + octave(pitch) + ' · ' + fingerName(dot.finger)
           if (inPlace && guides) {
             const labelX = size[0] * 0.5 + Math.min(size[0] * 0.205, 105)
             return (
@@ -350,10 +352,10 @@ export default function Stage({
                   onClick={() => hear(pitch, fing.string)}
                 >
                   <b style={{width:labelSize,height:labelSize,fontSize:clamp(labelSize*.52,9,12)}}>{dot.finger}</b>
-                  <span>{fingers[dot.finger]}</span>
+                  <span>{fingerName(dot.finger)}</span>
                 </button>
                 <button
-                  title={'Tocar ' + written + octave(pitch)}
+                  title={t('Tocar ', 'Play ') + written + octave(pitch)}
                   className={dot.active ? 'target' : 'guide-note'}
                   onClick={() => hear(pitch, fing.string)}
                   style={markerStyle}
@@ -377,7 +379,7 @@ export default function Stage({
         })}
         <button
           className="icon glass expand"
-          aria-label={expanded ? 'Sair da tela cheia' : 'Ampliar violino'}
+          aria-label={expanded ? t('Sair da tela cheia', 'Exit full screen') : t('Ampliar violino', 'Expand violin')}
           onClick={() => setExpanded(!expanded)}
         >
           {expanded ? <Minimize /> : <Maximize />}
@@ -388,16 +390,16 @@ export default function Stage({
               <button className="glass row" onClick={() => toggle('view')}>
                 <Box size={17} />
                 {flat
-                  ? 'Vista frontal 2D'
+                  ? t('Vista frontal 2D', '2D front view')
                   : pose.body
-                  ? 'Corpo do violino'
+                  ? t('Corpo do violino', 'Violin body')
                   : pose.whole
-                    ? 'Violino inteiro'
+                    ? t('Violino inteiro', 'Whole violin')
                     : !pose.vertical
                       ? 'Horizontal'
                       : pose.turn === 0 && pose.tilt === 0
-                        ? 'Vista frontal'
-                        : 'Violino 3D'}
+                        ? t('Vista frontal', 'Front view')
+                        : t('Violino 3D', '3D violin')}
                 <ChevronDown size={15} />
               </button>
               {panel === 'view' && (
@@ -409,7 +411,7 @@ export default function Stage({
                       setPanel('')
                     }}
                   >
-                    Vista frontal 2D
+                    {t('Vista frontal 2D', '2D front view')}
                   </button>
                   {choices.map(([name, v]) => (
                     <button
@@ -424,7 +426,7 @@ export default function Stage({
                     </button>
                   ))}
                   <label>
-                    Marcações dos dedos
+                    {t('Marcações dos dedos', 'Finger markings')}
                     <input type="checkbox" checked={guides} onChange={() => setGuides(!guides)} />
                   </label>
                 </div>
@@ -433,14 +435,14 @@ export default function Stage({
             {!flat && (
               <span className="drag-hint row">
                 <Orbit size={17} />
-                Arraste para girar
+                {t('Arraste para girar', 'Drag to rotate')}
               </span>
             )}
             <div className="zoom row">
               <div className="glass row">
                 <button
                   className="icon"
-                  title="Afastar"
+                  title={t('Afastar', 'Zoom out')}
                   disabled={pose.zoom <= 0.65}
                   onClick={() => zoom(-0.2)}
                 >
@@ -449,20 +451,20 @@ export default function Stage({
                 <i />
                 <button
                   className="icon"
-                  title="Aproximar"
+                  title={t('Aproximar', 'Zoom in')}
                   disabled={pose.zoom >= 1.65}
                   onClick={() => zoom(0.2)}
                 >
                   <Plus />
                 </button>
               </div>
-              <button className="icon glass" title="Restaurar câmera" onClick={() => setPose(initial)}>
+              <button className="icon glass" title={t('Restaurar câmera', 'Reset camera')} onClick={() => setPose(initial)}>
                 <RotateCcw />
               </button>
             </div>
           </>
         )}
-        {fallback && <span className="drag-hint">Vista plana · WebGL indisponível</span>}
+        {fallback && <span className="drag-hint">{t('Vista plana · WebGL indisponível', 'Flat view · WebGL unavailable')}</span>}
         {expanded && info}
       </section>
     </>

@@ -110,11 +110,24 @@ export async function download(url: string, signal: AbortSignal): Promise<Downlo
   }
 }
 
+const englishErrors: Record<number, string> = {
+  400: 'Paste the HTTPS link to a community score, such as musescore.com/user/123/scores/456.',
+  403: 'MuseScore requires browser verification. Check the Voluta helper and LibreScore, or choose a local MIDI file.',
+  404: 'Score not found. Check the link or open a local file.',
+  405: 'Use the import form.',
+  413: 'The URL is too long.',
+  422: 'This is an official edition. Choose a community arrangement.',
+  429: 'Wait for the current import to finish.',
+  502: 'Could not retrieve this score. Use the Voluta helper with LibreScore or choose a local MIDI file.',
+  504: 'MuseScore timed out. Try again or choose a local file.',
+}
+
 let running = 0
 export async function importMidi(req: IncomingMessage, res: ServerResponse, downloadFile = download) {
-  const fail = (status: number, error: string) => {
+  const fail = (status: number, error: string, en = englishErrors[status]) => {
     res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8' })
-    res.end(JSON.stringify({ error }))
+    const english = /^en\b/i.test(req.headers['accept-language'] ?? '')
+    res.end(JSON.stringify({ error: english ? en ?? error : error }))
   }
   if (req.method !== 'POST' || req.headers['content-type'] !== 'application/json')
     return fail(405, 'Use o formulário de importação.')
@@ -122,7 +135,7 @@ export async function importMidi(req: IncomingMessage, res: ServerResponse, down
     req.headers.origin &&
     !['http://' + req.headers.host, 'https://' + req.headers.host].includes(req.headers.origin)
   )
-    return fail(403, 'Origem inválida.')
+    return fail(403, 'Origem inválida.', 'Invalid origin.')
   if (running >= 2) return fail(429, 'Aguarde a importação em andamento.')
   let url
   try {

@@ -24,6 +24,7 @@ import {
   type System,
 } from './engrave'
 import type { Loop } from './Score'
+import { t } from './i18n'
 
 export type Engraving = {
   key: string
@@ -78,7 +79,7 @@ async function build(song: Song, mm: number, key: string): Promise<Engraving> {
       urls.push(URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })))
     }
     const boxes = boxesOf(positions)
-    if (!boxes.length) throw Error('Sem compassos.')
+    if (!boxes.length) throw Error(t('Sem compassos.', 'No measures found.'))
     const systems = systemsOf(boxes),
       sp = boxes[0].h / 4
     return {
@@ -218,7 +219,7 @@ export function EngravedLines({ sheet, song, beat, names, moving, full, loop, se
     return (
       <div
         key={slot}
-        aria-label={active ? 'Linha atual' : 'Próxima linha'}
+        aria-label={active ? t('Linha atual', 'Current line') : t('Próxima linha', 'Next line')}
         className={'staff-scroll ' + (active ? 'active-line' : 'preview-line')}
       >
         <svg
@@ -250,7 +251,8 @@ export function EngravedLines({ sheet, song, beat, names, moving, full, loop, se
           ))}
           {own.map((m) => {
             const i = marks.indexOf(m),
-              on = i === sounding
+              on = i === sounding,
+              note = stepName(m.step) + (m.alter < 0 ? '♭' : '♯').repeat(Math.min(2, Math.abs(m.alter)))
             return (
               <g key={i} className={'mark' + (on ? ' on' : '')}>
                 {on && m.d && <path className="now-note" d={m.d} transform={m.transform} />}
@@ -258,13 +260,13 @@ export function EngravedLines({ sheet, song, beat, names, moving, full, loop, se
                 {on && !m.d && <circle className="now-note" cx={m.x} cy={m.y} r={sp * 0.7} />}
                 {names && (
                   <text x={m.x} y={baseline} fontSize={sp * 1.45} textAnchor="middle">
-                    {stepName(m.step) + (m.alter < 0 ? '♭' : '♯').repeat(Math.min(2, Math.abs(m.alter)))}
+                    {note}
                   </text>
                 )}
                 <rect
                   className="hit"
                   role="button"
-                  aria-label={'Nota ' + m.label + ', compasso ' + (m.bar + 1)}
+                  aria-label={t('Nota ', 'Note ') + note + t(', compasso ', ', measure ') + (m.bar + 1)}
                   x={m.x - sp}
                   y={s.top - 3 * sp}
                   width={2 * sp}

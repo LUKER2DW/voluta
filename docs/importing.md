@@ -2,9 +2,11 @@
 
 [Open Voluta](https://luker2dw.github.io/voluta/) · [Practice guide](practice.md) · [Run locally](../README.md#run-locally)
 
+[Instruções em português](../README.pt-BR.md#importar-partituras)
+
 **Choose MusicXML when you can.** It carries written notes, rests, ties, key signatures and other markings that help you read a part. MIDI works well for learning a melody by ear, but Voluta has to reconstruct the notation.
 
-To try the complete process without a MuseScore account, open **Importar** in Voluta and click **Baixar exemplo MusicXML**. Save the two-bar [First shift on the E string](../public/first-shift.musicxml) exercise, then drag it back into the import window. Choose **Adicionar à biblioteca**. You should see two measures in 4/4 at 60 BPM. Try the [shift exercise](practice.md#play-the-same-a-with-two-fingers).
+To try the complete process without a MuseScore account, open **Import** in Voluta and click **Download MusicXML example**. Save the two-bar [First shift on the E string](../public/first-shift.musicxml) exercise, then drag it back into the import window. Choose **Add to library**. You should see two measures in 4/4 at 60 BPM. Try the [shift exercise](practice.md#play-the-same-a-with-two-fingers).
 
 ## Download a score from MuseScore.com
 
@@ -39,11 +41,11 @@ PDFs, photos, scans, SVGs and audio files such as MP3 or WAV cannot be imported 
 
 ## Import the file
 
-1. Open **Importar** and choose **Escolha ou arraste um arquivo**. Drop one file or select it from your device.
-2. Check **Nome da música** (title) and **Pauta para estudar** (practice part). Voluta suggests a playable violin part when possible.
-3. Leave **Transposição** at **Altura original** to keep the written pitch. If necessary, shift by one or two octaves in either direction. This changes all parts together.
-4. Choose **Adicionar à biblioteca**. In a multi-part score, select your line under **Você toca** and enable backing parts under **Ouço**. Use the sliders to balance them.
-5. Compare **Estudo** with **Impressa**. For an untransposed multi-part notation file with a saved source, **Grade completa** shows the full score. The study line follows the highest note of simultaneous attacks. Check complex chords, repeats and ornaments against the original edition.
+1. Open **Import** and choose **Choose or drop a file**. Drop one file or select it from your device.
+2. Check **Piece title** and **Part to study**. Voluta suggests a playable violin part when possible.
+3. Leave **Transposition** at **Original pitch** to keep the written pitch. If necessary, shift by one or two octaves in either direction. This changes all parts together.
+4. Choose **Add to library**. In a multi-part score, select your line under **You play** and enable backing parts under **I hear**. Use the sliders to balance them.
+5. Compare **Study** with **Printed**. For an untransposed multi-part notation file with a saved source, **Full score** shows the full score. The study line follows the highest note of simultaneous attacks. Check complex chords, repeats and ornaments against the original edition.
 
 The file limit is **8 MB**. The selected line must fit **G3–B6** and contain at most **12,000 notes**. Compressed imports have a 32 MB expanded-size limit. Keep your own copy of each file. Browser storage can be cleared or run out of space.
 
@@ -60,9 +62,9 @@ The file limit is **8 MB**. The selected line must fit **G3–B6** and contain a
 ### Paste a link into the local app
 
 1. [Run Voluta locally](../README.md#run-locally) and open it at <http://localhost:5173>. The local development and preview servers include the LibreScore command-line tool.
-2. In **Importar**, paste the HTTPS URL of a community score into **Link do MuseScore** and choose **Importar por link**. Without the helper, the local server checks the page and requests MIDI through LibreScore. Verification prompts or site changes can prevent retrieval.
-3. To use your browser session, install the LibreScore userscript as described above. In the same browser profile, open **Importar → Instale o auxiliar do Voluta**. Review the [Voluta helper](../public/arco-midi.user.js), install it in Tampermonkey and reload Voluta.
-4. Check for **Auxiliar conectado**, then submit the link. Leave the temporary score tab open while the helper requests MIDI. A single playable track may open immediately. For multiple tracks, choose the line to study.
+2. In **Import**, paste the HTTPS URL of a community score into **MuseScore link** and choose **Import from link**. Without the helper, the local server checks the page and requests MIDI through LibreScore. Verification prompts or site changes can prevent retrieval.
+3. To use your browser session, install the LibreScore userscript as described above. In the same browser profile, open **Import → Install the Voluta helper**. Review the [Voluta helper](../public/arco-midi.user.js), install it in Tampermonkey and reload Voluta.
+4. Check for **Helper connected**, then submit the link. Leave the temporary score tab open while the helper requests MIDI. A single playable track may open immediately. For multiple tracks, choose the line to study.
 
 The helper recognizes HTTP on `localhost` or `127.0.0.1` at ports **5173** and **4173**. GitHub Pages supports direct file import only. If the helper cannot find MIDI, check that both scripts are enabled in the same profile and that the score permits the download. You can always return to an authorized local file.
 

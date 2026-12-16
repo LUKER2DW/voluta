@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Minus, Plus } from 'lucide-react'
 import type WebMscore from 'webmscore'
 import type { InputFileFormat } from 'webmscore/schemas'
 import { clamp } from './music'
+import { t } from './i18n'
 
 export function originalFile(id: string, update?: File | null): Promise<File | undefined> {
   return new Promise((resolve, reject) => {
@@ -91,7 +92,7 @@ export function Original({ id }: { id: string }) {
   if (error)
     return (
       <p className="error">
-        Não foi possível abrir a edição completa. A linha de estudo continua disponível.
+        {t('Não foi possível abrir a edição completa. A linha de estudo continua disponível.', 'Could not open the full edition. The study line is still available.')}
       </p>
     )
   return (
@@ -100,32 +101,32 @@ export function Original({ id }: { id: string }) {
         <button
           className="icon"
           disabled={page === 0}
-          title="Página anterior"
+          title={t('Página anterior', 'Previous page')}
           onClick={() => setPage(page - 1)}
         >
           <ChevronLeft />
         </button>
-        <span>{pages ? 'Página ' + (page + 1) + ' de ' + pages : 'Preparando partitura…'}</span>
+        <span>{pages ? t('Página ', 'Page ') + (page + 1) + t(' de ', ' of ') + pages : t('Preparando partitura…', 'Preparing score…')}</span>
         <button
           className="icon"
           disabled={page >= pages - 1}
-          title="Próxima página"
+          title={t('Próxima página', 'Next page')}
           onClick={() => setPage(page + 1)}
         >
           <ChevronRight />
         </button>
-        <button className="icon" title="Reduzir" onClick={() => setZoom(clamp(zoom - 0.25, 0.75, 3))}>
+        <button className="icon" title={t('Reduzir', 'Zoom out')} onClick={() => setZoom(clamp(zoom - 0.25, 0.75, 3))}>
           <Minus />
         </button>
-        <button className="icon" title="Ampliar" onClick={() => setZoom(clamp(zoom + 0.25, 0.75, 3))}>
+        <button className="icon" title={t('Ampliar', 'Zoom in')} onClick={() => setZoom(clamp(zoom + 0.25, 0.75, 3))}>
           <Plus />
         </button>
       </div>
       <div ref={pane} className="paper">
         {image ? (
-          <img src={image} alt={'Partitura, página ' + (page + 1)} style={{ width: zoom * 100 + '%' }} />
+          <img src={image} alt={t('Partitura, página ', 'Score, page ') + (page + 1)} style={{ width: zoom * 100 + '%' }} />
         ) : (
-          <p>Carregando a página…</p>
+          <p>{t('Carregando a página…', 'Loading page…')}</p>
         )}
       </div>
     </div>

@@ -3,6 +3,7 @@ import { Play, Square, Volume2, VolumeX, X } from 'lucide-react'
 import { clamp, barAt, barEnd, barStart, indexAt, meterAt, noteName, type Song } from './music'
 import { signatures } from './metronome'
 import type { Practice } from './usePractice'
+import { t, locale } from './i18n'
 
 function BeatStrip({ p, signature }: { p: Practice; signature: string }) {
   const n = Number(signature.split('/')[0])
@@ -11,7 +12,7 @@ function BeatStrip({ p, signature }: { p: Practice; signature: string }) {
     <div
       className="beats"
       role="img"
-      aria-label={live ? 'Tempo ' + (p.pulse.beat + 1) + ' de ' + n : 'Compasso ' + signature}
+      aria-label={live ? t('Tempo ', 'Beat ') + (p.pulse.beat + 1) + t(' de ', ' of ') + n : t('Compasso ', 'Time signature ') + signature}
     >
       {Array.from({ length: n }, (_, i) => {
         const on = live && i === p.pulse.beat
@@ -37,7 +38,7 @@ function MelodyStrip({ p, song }: { p: Practice; song: Song }) {
   const last = indexAt(song, to - 0.0001)
   const notes = song.notes.slice(first, last + 1)
   return (
-    <div className="beats melody-beats" role="img" aria-label={'Ritmo do compasso ' + (bar + 1)}>
+    <div className="beats melody-beats" role="img" aria-label={t('Ritmo do compasso ', 'Rhythm of measure ') + (bar + 1)}>
       {notes.map((n, k) => {
         const on = playing && first + k === index && !p.pulse.rest
         const left = Math.max(n.at, from)
@@ -63,20 +64,24 @@ function MelodyStrip({ p, song }: { p: Practice; song: Song }) {
 }
 
 function noteDuration(n: number, denominator: number) {
-  const types = ['Semifusa', 'Fusa', 'Semicolcheia', 'Colcheia', 'Semínima', 'Mínima', 'Semibreve']
+  const types = [t('Semifusa', 'Sixty-fourth note'), t('Fusa', 'Thirty-second note'), t('Semicolcheia', 'Sixteenth note'), t('Colcheia', 'Eighth note'), t('Semínima', 'Quarter note'), t('Mínima', 'Half note'), t('Semibreve', 'Whole note')]
   const values = [0.0625, 0.125, 0.25, 0.5, 1, 2, 4]
   const basic = values.findIndex((x) => Math.abs(x - n) < 0.018)
   const dot = values.findIndex((x) => Math.abs(x * 1.5 - n) < 0.018)
-  const name = basic >= 0 ? types[basic] : dot >= 0 ? types[dot] + ' pontuada' : 'Duração'
+  const name = basic >= 0
+    ? types[basic]
+    : dot >= 0
+      ? t(types[dot] + ' pontuada', 'Dotted ' + types[dot].toLowerCase())
+      : t('Duração', 'Duration')
   const beats = Math.round(((n * denominator) / 4) * 100) / 100
-  return name + ' · ' + beats.toLocaleString('pt-BR') + (beats === 1 ? ' tempo' : ' tempos')
+  return name + ' · ' + beats.toLocaleString(locale()) + (beats === 1 ? t(' tempo', ' beat') : t(' tempos', ' beats'))
 }
 export function MetroDisplay({ p, song, open }: { p: Practice; song: Song; open: () => void }) {
   const m = p.metro
   if (!m.enabled || (!m.visual && !p.solo)) return null
   return (
     <div className="metro-strip row">
-      <button className="metro-value" onClick={open} title="Configurar metrônomo">
+      <button className="metro-value" onClick={open} title={t('Configurar metrônomo', 'Configure metronome')}>
         {p.meter} <span>· {p.metroBpm} BPM</span>
       </button>
       {m.visual ? (
@@ -86,15 +91,15 @@ export function MetroDisplay({ p, song, open }: { p: Practice; song: Song; open:
           <BeatStrip p={p} signature={p.meter} />
         )
       ) : (
-        <span>Som ligado</span>
+        <span>{t('Som ligado', 'Sound on')}</span>
       )}
       <span className="duration">
         {p.solo && !m.notes
-          ? 'Metrônomo'
+          ? t('Metrônomo', 'Metronome')
           : p.count
-            ? 'Prepare-se'
+            ? t('Prepare-se', 'Get ready')
             : m.notes && p.pulse.rest
-              ? 'Pausa'
+              ? t('Pausa', 'Rest')
               : noteDuration(
                   song.notes[m.notes ? (p.pulse.note ?? p.index) : p.index].duration,
                   meterAt(song, song.notes[p.index].at)[1],
@@ -102,14 +107,14 @@ export function MetroDisplay({ p, song, open }: { p: Practice; song: Song; open:
       </span>
       <button
         className="icon"
-        title={m.audible ? 'Silenciar metrônomo' : 'Ouvir metrônomo'}
+        title={m.audible ? t('Silenciar metrônomo', 'Mute metronome') : t('Ouvir metrônomo', 'Hear metronome')}
         onClick={() => p.configure({ audible: !m.audible })}
       >
         {m.audible ? <Volume2 /> : <VolumeX />}
       </button>
       <button
         className="icon"
-        title={p.solo ? 'Parar metrônomo' : 'Desligar metrônomo'}
+        title={p.solo ? t('Parar metrônomo', 'Stop metronome') : t('Desligar metrônomo', 'Turn off metronome')}
         onClick={() => (p.solo ? p.stop() : p.setMetronome(false))}
       >
         {p.solo ? <Square /> : <X />}
@@ -134,39 +139,39 @@ export function MetroPanel({ p, song, close }: { p: Practice; song: Song; close:
     else p.configure({ bpm: v })
   }
   return (
-    <section aria-label="Ajustes do metrônomo" className="metro-dock">
+    <section aria-label={t('Ajustes do metrônomo', 'Metronome settings')} className="metro-dock">
       <header className="row">
-        <strong>Metrônomo</strong>
+        <strong>{t('Metrônomo', 'Metronome')}</strong>
         <button
           role="switch"
-          aria-label="Ativar metrônomo"
+          aria-label={t('Ativar metrônomo', 'Enable metronome')}
           aria-checked={m.enabled}
           className="row"
           onClick={() => p.setMetronome(!m.enabled)}
         >
-          {m.enabled ? 'Ligado' : 'Desligado'}
+          {m.enabled ? t('Ligado', 'On') : t('Desligado', 'Off')}
           <span className={'switch' + (m.enabled ? ' checked' : '')} />
         </button>
         <button className="solo-button row" onClick={p.toggleSolo}>
           {p.solo ? (
             <>
               <Square size={14} />
-              Parar metrônomo
+              {t('Parar metrônomo', 'Stop metronome')}
             </>
           ) : (
             <>
               <Play size={14} />
-              Tocar só o metrônomo
+              {t('Tocar só o metrônomo', 'Play metronome only')}
             </>
           )}
         </button>
-        <button className="icon" title="Fechar metrônomo" aria-label="Fechar ajustes" onClick={close}>
+        <button className="icon" title={t('Fechar metrônomo', 'Close metronome')} aria-label={t('Fechar ajustes', 'Close settings')} onClick={close}>
           <X />
         </button>
       </header>
       <div className="row dock-controls">
         <select
-          aria-label="Modo do metrônomo"
+          aria-label={t('Modo do metrônomo', 'Metronome mode')}
           value={m.notes ? 'notes' : m.linked ? 'song' : 'free'}
           onChange={(e) =>
             p.configure({
@@ -178,12 +183,12 @@ export function MetroPanel({ p, song, close }: { p: Practice; song: Song; close:
             })
           }
         >
-          <option value="song">Seguir a música</option>
-          <option value="notes">Seguir as notas</option>
-          <option value="free">Independente</option>
+          <option value="song">{t('Seguir a música', 'Follow the piece')}</option>
+          <option value="notes">{t('Seguir as notas', 'Follow the notes')}</option>
+          <option value="free">{t('Independente', 'Independent')}</option>
         </select>
         <select
-          aria-label="Compasso do metrônomo"
+          aria-label={t('Compasso do metrônomo', 'Metronome time signature')}
           value={p.meter}
           onChange={(e) =>
             p.configure({ linked: false, meter: e.target.value, bpm: p.metroBpm, enabled: true })
@@ -196,7 +201,7 @@ export function MetroPanel({ p, song, close }: { p: Practice; song: Song; close:
         <label className="row bpm-dock">
           <input
             type="number"
-            aria-label="BPM do metrônomo"
+            aria-label={t('BPM do metrônomo', 'Metronome BPM')}
             key={p.metroBpm}
             min="30"
             max="220"
@@ -227,14 +232,14 @@ export function MetroPanel({ p, song, close }: { p: Practice; song: Song; close:
               checked={m.audible}
               onChange={() => p.configure({ audible: !m.audible, enabled: true })}
             />
-            Som
+            {t('Som', 'Sound')}
           </label>
           <input
             type="range"
             min={0}
             max={1}
             step={0.01}
-            aria-label="Volume do metrônomo"
+              aria-label={t('Volume do metrônomo', 'Metronome volume')}
             value={m.audible ? m.volume : 0}
             style={{ '--fill': (m.audible ? m.volume * 100 : 0) + '%' } as CSSProperties}
             onChange={(e) =>

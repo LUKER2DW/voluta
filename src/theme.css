@@ -359,7 +359,7 @@ dialog::backdrop {
     font-size: 13px;
   }
   .sheet-tools > button[role='switch']::before {
-    content: 'Nomes';
+    content: attr(data-short-label);
     font-size: 13px;
     margin-right: 8px;
   }
@@ -532,3 +532,9 @@ nav .tabs button {
 .score-preview{position:absolute;inset:0;display:block;overflow:hidden;background:var(--board-raised);padding:0 0 0 8px}
 .score-preview img{width:100%;height:100%;max-width:none;object-fit:cover;object-position:0% 40%;transform:scale(1.35);transform-origin:0% 40%}
 :root:not([data-theme='light']) .score-preview img{filter:invert(1) brightness(.92)}
+
+.navbar .language-switch {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}

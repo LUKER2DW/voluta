@@ -13,6 +13,7 @@ import { barEnd, barIndexAt, barStart, meterAt, octave, total, type Song } from 
 import { notation, type Glyph, type Arc } from './notation'
 import Printed from './Printed'
 import { EngravedLines, useEngraving } from './Engraved'
+import { t } from './i18n'
 
 export type Loop = { first: number; last: number }
 type Props = {
@@ -281,7 +282,7 @@ export default function Score({
   }, [index, available, bars, current, full])
   function line(page: number, slot: number) {
     const current = pages[page]
-    const label = page === p ? 'Linha atual' : page < p && p !== loopEnd ? 'Linha anterior' : 'Próxima linha'
+    const label = page === p ? t('Linha atual', 'Current line') : page < p && p !== loopEnd ? t('Linha anterior', 'Previous line') : t('Próxima linha', 'Next line')
     const boxWidth = Math.max(width, header + current.reduce((s, b) => s + measureWidth(bars[b].length), 0))
     const barW = (boxWidth - header - 2) / current.length
     const ys = current.flatMap((b) => bars[b].map((g) => g.y))
@@ -386,7 +387,7 @@ export default function Score({
                       ref={selected ? active : null}
                       className={'score-note' + (selected ? ' sounding' : '')}
                       role="button"
-                      aria-label={'Nota ' + n.label + octave(song.notes[i].midi) + ', compasso ' + (bar + 1)}
+                      aria-label={t('Nota ', 'Note ') + n.label + octave(song.notes[i].midi) + t(', compasso ', ', measure ') + (bar + 1)}
                       tabIndex={selected ? 0 : -1}
                       onClick={() => seek(i)}
                       onKeyDown={(e) => {
@@ -435,64 +436,64 @@ export default function Score({
     )
   }
   return (
-    <section className={'sheet' + (full ? ' full-score' : '')} aria-label="Partitura interativa">
+    <section className={'sheet' + (full ? ' full-score' : '')} aria-label={t('Partitura interativa', 'Interactive score')}>
       <header>
         <div className="row">
-          <span className="tempo-mark" title="Andamento atual">
+          <span className="tempo-mark" title={t('Andamento atual', 'Current tempo')}>
             <span className="music-note">♩</span> = {tempo}
           </span>
-          <strong>{full ? song.name : 'Partitura'}</strong>
+          <strong>{full ? song.name : t('Partitura', 'Score')}</strong>
           <span className="count">
-            Compasso {measure} de {bars.length}
+            {t('Compasso ', 'Measure ')}{measure}{t(' de ', ' of ')}{bars.length}
           </span>
         </div>
         <div className="row sheet-tools">
-          <div className="row view-switch" role="group" aria-label="Vista da partitura">
+          <div className="row view-switch" role="group" aria-label={t('Vista da partitura', 'Score view')}>
             <button aria-pressed={!printed} className={!printed ? 'on' : ''} onClick={() => setPrinted(false)}>
-              Estudo
+              {t('Estudo', 'Study')}
             </button>
             <button aria-pressed={printed} className={printed ? 'on' : ''} onClick={() => setPrinted(true)}>
-              Impressa
+              {t('Impressa', 'Printed')}
             </button>
           </div>
           {printed && grid && (
-            <button role="switch" aria-checked={all} onClick={() => setAll(!all)} className="row">
-              Grade completa
+            <button role="switch" aria-checked={all} data-short-label={t('Grade', 'Full score')} onClick={() => setAll(!all)} className="row">
+              {t('Grade completa', 'Full score')}
               <span className={'switch' + (all ? ' checked' : '')} />
             </button>
           )}
           {song.original && (
             <button
-              className="icon"
-              title="Abrir partitura completa"
-              aria-label="Abrir partitura completa"
+              className="icon original-button"
+              title={t('Abrir partitura completa', 'Open full score')}
+              aria-label={t('Abrir partitura completa', 'Open full score')}
               onClick={showOriginal}
             >
               <FileMusic size={18} />
             </button>
           )}
           {!printed && (
-            <button role="switch" aria-checked={names} onClick={() => setNames(!names)} className="row">
-              Nomes das notas
+            <button role="switch" aria-checked={names} data-short-label={t('Nomes', 'Names')} onClick={() => setNames(!names)} className="row">
+              {t('Nomes das notas', 'Note names')}
               <span className={'switch' + (names ? ' checked' : '')} />
             </button>
           )}
           <button
             className={'row loop' + (loop ? ' selected' : '')}
             onClick={editLoop}
-            title="Repetir trecho"
+            title={t('Repetir trecho', 'Loop measures')}
           >
             <Repeat2 size={17} />
-            <span>{loop ? loop.first + ' – ' + loop.last : 'Repetir trecho'}</span>
+            <span>{loop ? loop.first + ' – ' + loop.last : t('Repetir trecho', 'Loop measures')}</span>
           </button>
           {!printed && <div className="row arrows">
-            <button className="icon" disabled={!shown} title="Compassos anteriores" onClick={() => go(shown - 1)}>
+            <button className="icon" disabled={!shown} title={t('Compassos anteriores', 'Previous measures')} onClick={() => go(shown - 1)}>
               <ChevronLeft />
             </button>
             <button
               className="icon"
               disabled={shown >= lines - 1}
-              title="Próximos compassos"
+              title={t('Próximos compassos', 'Next measures')}
               onClick={() => go(shown + 1)}
             >
               <ChevronRight />
@@ -500,8 +501,8 @@ export default function Score({
           </div>}
           <button
             className="icon score-expand"
-            title={full ? 'Sair da tela cheia' : 'Partitura em tela cheia'}
-            aria-label={full ? 'Sair da tela cheia' : 'Partitura em tela cheia'}
+            title={full ? t('Sair da tela cheia', 'Exit full screen') : t('Partitura em tela cheia', 'Full-screen score')}
+            aria-label={full ? t('Sair da tela cheia', 'Exit full screen') : t('Partitura em tela cheia', 'Full-screen score')}
             onClick={expand}
           >
             {full ? <Minimize /> : <Maximize />}
@@ -512,7 +513,7 @@ export default function Score({
         {printed ? (
           <Printed song={song} beat={at} all={grid && all} zoom={paper} moving={moving} seekBeat={seekBeat} />
         ) : waiting ? (
-          <p className="print-wait row">Preparando a partitura…</p>
+          <p className="print-wait row">{t('Preparando a partitura…', 'Preparing score…')}</p>
         ) : engraved ? (
           <EngravedLines
             sheet={engraved}
@@ -532,10 +533,10 @@ export default function Score({
         )}
       </div>
       {(full || printed || engraved) && (
-        <div className="row score-zoom floating" role="group" aria-label="Zoom da partitura">
+        <div className="row score-zoom floating" role="group" aria-label={t('Zoom da partitura', 'Score zoom')}>
           <button
             className="icon"
-            title="Diminuir partitura"
+            title={t('Diminuir partitura', 'Zoom out')}
             disabled={scale <= (printed || full ? 0.81 : 0.51)}
             onClick={() => setScale(Math.round((scale - 0.1) * 10) / 10)}
           >
@@ -544,7 +545,7 @@ export default function Score({
           <span>{Math.round(scale * 100)}%</span>
           <button
             className="icon"
-            title="Aumentar partitura"
+            title={t('Aumentar partitura', 'Zoom in')}
             disabled={scale >= (printed || full ? 1.99 : 1.49)}
             onClick={() => setScale(Math.round((scale + 0.1) * 10) / 10)}
           >

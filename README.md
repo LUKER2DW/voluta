@@ -4,7 +4,7 @@
 
 A violin practice studio that puts the score, fingerboard, metronome and tuner in one browser tab.
 
-**[Open Voluta](https://luker2dw.github.io/voluta/)** · [Practice guide](docs/practice.md) · [MuseScore and LibreScore](docs/importing.md) · [Architecture and hosting](docs/architecture.md)
+[Português (Brasil)](README.pt-BR.md) · **[Open Voluta](https://luker2dw.github.io/voluta/)** · [Practice guide](docs/practice.md) · [MuseScore and LibreScore](docs/importing.md) · [Architecture and hosting](docs/architecture.md)
 
 ## Why I built Voluta
 
@@ -12,16 +12,18 @@ I built Voluta to make studying the violin easier. When I stop at a difficult me
 
 That is why the score and the violin move together. I can play a passage with a steady beat, switch the metronome to the rhythm of the notes, then turn off the sound and follow the visual pulse. Once the fingering feels familiar, I can play on my own and check my intonation and timing.
 
-[![Voluta showing G4 on the D string, the corresponding note in Ode to Joy and the rhythm of the current measure](docs/studio.png)](https://luker2dw.github.io/voluta/)
+[![Voluta showing G4 on the D string, the corresponding note in Ode to Joy and the rhythm of the current measure](docs/studio-en.png)](https://luker2dw.github.io/voluta/)
 
 ## Try a first session
 
-The interface is in Brazilian Portuguese. The guides use the labels you will see on screen. No account or microphone is needed to start.
+Choose **EN** or **PT** in the top bar, or open **Preferences → Language**. English defaults to C, D, E and Brazilian Portuguese to Dó, Ré, Mi. After choosing a language, you can change **Preferences → Note names** independently. Voluta remembers both choices in this browser.
 
-1. Open **Biblioteca** and choose **Escala de Ré maior** for a one-octave D major scale at 60 BPM.
-2. In **Estudar**, press **Space** to play. Pause and use **←** and **→** to see the string, finger and position for each note.
-3. Open **Metrônomo** beside the playback controls. Choose **Seguir as notas** to see the length of each note. Press **M** to toggle the metronome.
-4. Use **Repetir trecho** to loop the measures that need work. Try **Acompanhar** when you want the score to follow your playing, or **Avaliar** when you want feedback at a set tempo.
+No account or microphone is needed to start.
+
+1. Open **Library** and choose **D major scale** for a one-octave D major scale at 60 BPM.
+2. In **Study**, press **Space** to play. Pause and use **←** and **→** to see the string, finger and position for each note.
+3. Open **Metronome** beside the playback controls. Choose **Follow the notes** to see the length of each note. Press **M** to toggle the metronome.
+4. Use **Loop measures** to loop the measures that need work. Try **Follow** when you want the score to follow your playing, or **Assess** when you want feedback at a set tempo.
 
 ## What you can practice
 
@@ -31,7 +33,7 @@ The interface is in Brazilian Portuguese. The guides use the labels you will see
 | Learn a shift | Compare the same pitch in positions 1–7. Toggle finger guides, inspect the 2D or 3D violin and [try a shift on the E string](docs/practice.md#play-the-same-a-with-two-fingers). |
 | Keep time | [Follow the score, follow note attacks or set a separate pulse](docs/practice.md#choose-a-metronome). Use a visual beat, an audible click or both. |
 | Check intonation | [Tune open strings](docs/practice.md#tune-and-listen), choose a reference A and compare detected pitches in cents. |
-| Play with others | Open **Frei João**, choose a violin part and adjust the other two voices in the mixer. |
+| Play with others | Open **Brother John**, choose a violin part and adjust the other two voices in the mixer. |
 | Study your own music | [Download and import a score](docs/importing.md). MusicXML and MXL preserve written markings. MIDI and compatible MuseScore files also work. |
 
 Voluta analyzes microphone input on your device. It does not save or upload recordings. Your imported library, preferences and assessment history stay in that browser. Keep copies of your scores, especially before clearing site data or changing devices.
