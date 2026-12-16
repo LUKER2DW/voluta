@@ -1,3 +1,4 @@
+import { baseUrl } from './site'
 // Read the melodic presets from FluidR3 Mono. SF3 stores compressed Ogg
 // samples inside RIFF. Only decode the zones actually used by the other parts.
 export type Zone={sample:number;root:number;loopStart:number;loopEnd:number;from:number;to:number}
@@ -73,7 +74,7 @@ export class Accompaniment{
   private decoded=new Map<number,Promise<AudioBuffer>>()
   async prepare(ctx:AudioContext,requests:{program:number,midi:number}[]){
     if(!requests.length)return
-    if(!this.source)this.source=fetch('/librescore/FluidR3Mono_GM.sf3.wasm').then(async r=>{
+    if(!this.source)this.source=fetch(baseUrl + 'librescore/FluidR3Mono_GM.sf3.wasm').then(async r=>{
       if(!r.ok)throw Error('Não foi possível carregar os instrumentos de acompanhamento.')
       const bytes=await r.arrayBuffer()
       return {bytes,find:readFont(bytes)}

@@ -1,3 +1,4 @@
+import { baseUrl, onPages } from './site'
 import { useEffect, useRef, useState } from 'react'
 import {
   ChevronRight,
@@ -123,7 +124,9 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
   const [helper, setHelper] = useState(false)
   const [progress, setProgress] = useState('')
   const [link, setLink] = useState<string>()
-  useEffect(() => discoverHelper(() => setHelper(true)), [])
+  useEffect(() => {
+    if (!onPages) return discoverHelper(() => setHelper(true))
+  }, [])
   const controller = useRef<AbortController | null>(null)
   useEffect(() => () => controller.current?.abort(), [])
   const source = useRef<File | null>(null)
@@ -223,48 +226,50 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
       />
       {!draft && (
         <>
-          <form
-            data-arco-import=""
-            className="stack"
-            onSubmit={(e) => {
-              e.preventDefault()
-              void byLink()
-            }}
-          >
-            <label>
-              Link do MuseScore
-              <input
-                type="text"
-                inputMode="url"
-                disabled={fetching}
-                required
-                value={url}
-                onChange={(e) => setUrl(e.target.value)}
-                placeholder="https://musescore.com/user/…/scores/…"
-              />
-            </label>
-            <button className="primary" disabled={loading || fetching || !url.trim()}>
-              {fetching ? (helper ? progress : 'Buscando no MuseScore…') : 'Importar por link'}
-            </button>
-            {fetching && (
-              <button type="button" onClick={() => controller.current?.abort()}>
-                Cancelar importação
+          {!onPages && (
+            <form
+              data-arco-import=""
+              className="stack"
+              onSubmit={(e) => {
+                e.preventDefault()
+                void byLink()
+              }}
+            >
+              <label>
+                Link do MuseScore
+                <input
+                  type="text"
+                  inputMode="url"
+                  disabled={fetching}
+                  required
+                  value={url}
+                  onChange={(e) => setUrl(e.target.value)}
+                  placeholder="https://musescore.com/user/…/scores/…"
+                />
+              </label>
+              <button className="primary" disabled={loading || fetching || !url.trim()}>
+                {fetching ? (helper ? progress : 'Buscando no MuseScore…') : 'Importar por link'}
               </button>
-            )}
-            {helper ? (
-              <small className="good">
-                Auxiliar conectado. O LibreScore abre a partitura em uma aba temporária.
-              </small>
-            ) : (
-              <small>
-                Já usa o LibreScore no Tampermonkey?{' '}
-                <a href="/arco-midi.user.js" target="_blank" rel="noreferrer">
-                  Instale o auxiliar do Voluta
-                </a>{' '}
-                e recarregue esta página para importar pelo navegador.
-              </small>
-            )}
-          </form>
+              {fetching && (
+                <button type="button" onClick={() => controller.current?.abort()}>
+                  Cancelar importação
+                </button>
+              )}
+              {helper ? (
+                <small className="good">
+                  Auxiliar conectado. O LibreScore abre a partitura em uma aba temporária.
+                </small>
+              ) : (
+                <small>
+                  Já usa o LibreScore no Tampermonkey?{' '}
+                  <a href="/arco-midi.user.js" target="_blank" rel="noreferrer">
+                    Instale o auxiliar do Voluta
+                  </a>{' '}
+                  e recarregue esta página para importar pelo navegador.
+                </small>
+              )}
+            </form>
+          )}
           {error && (
             <p role="alert" className="error">
               {error}
@@ -285,12 +290,18 @@ export function ImportPanel({ add }: { add: (s: Song, file?: File) => Promise<vo
             <small>MIDI, MusicXML, MXL, MSCZ ou MSCX · até 8 MB</small>
           </button>
           <small>
-            O{' '}
-            <a href="https://github.com/LibreScore/dl-librescore" target="_blank" rel="noreferrer">
-              LibreScore
-            </a>{' '}
-            busca o MIDI disponível no link. Use partituras que você tem permissão para baixar. Se houver
-            várias partes, escolha a melodia.
+            No MuseScore Studio, use <b>Arquivo → Exportar → MusicXML</b> para preservar as marcações.
+            Use apenas partituras que você tem permissão para baixar.{' '}
+            {onPages
+              ? 'A importação por link e a conversão de arquivos do MuseScore 4 exigem a versão local.'
+              : 'A importação por link usa o LibreScore e traz apenas o MIDI.'}
+          </small>
+          <small>
+            <a href="https://github.com/LUKER2DW/voluta/blob/main/docs/importing.md" target="_blank" rel="noreferrer">
+              Guia do MuseScore e LibreScore (em inglês)
+            </a>
+            {' · '}
+            <a href={baseUrl + 'first-shift.musicxml'} download>Baixar exemplo MusicXML</a>
           </small>
         </>
       )}

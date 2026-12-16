@@ -1,3 +1,4 @@
+import { onPages } from './site'
 import { parseMidi } from 'midi-file'
 import { loadEngraver } from './webmscore'
 import { unzipSync, strFromU8 } from 'fflate'
@@ -283,6 +284,7 @@ export async function convertMuseScore(bytes: Uint8Array, extension: 'mscx' | 'm
   if(!xml)throw Error('Arquivo MuseScore incompleto.')
   const header=new TextDecoder().decode(xml.subarray(0,512))
   if(/<museScore\s+version=["'][4-9]\./.test(header)){
+    if (onPages) throw Error('Exporte a partitura em MusicXML para importar no navegador.')
     const res=await fetch('/api/convert',{method:'POST',headers:{'Content-Type':'application/x-musescore','X-Arco-Convert':'musicxml'},body:new Uint8Array(bytes),signal:AbortSignal.timeout(49000)})
     if(!res.ok)throw Error('A conversão requer o MuseScore Studio 4 local.')
     return res.text()

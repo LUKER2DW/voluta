@@ -1,3 +1,4 @@
+import { baseUrl } from './site'
 export type Marking = {
   letter?: number
   alter?: number
@@ -325,7 +326,7 @@ export const library: Song[] = [
       ` 64 64 66 62   64 66/0.5 67/0.5 66 62   64 66/0.5 67/0.5 66 64   62 64 57/2
     66 66 67 69   69 67 66 64   62 62 64 66   64/1.5 62/0.5 62/2`,
     4,
-    '/beethoven.jpg',
+    baseUrl + 'beethoven.jpg',
   ),
   tune(
     'star',

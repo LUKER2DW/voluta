@@ -1,3 +1,4 @@
+import { baseUrl } from './site'
 import { detectPitch, Listener, type Reading } from './analysis'
 import { frequency } from './music'
 import {levelVibrato,vibratoMix} from './vibrato'
@@ -158,7 +159,7 @@ class Sound {
           const folder = key.includes('-') ? 'solo' : 'violin'
           this.pending.set(
             key,
-            fetch('/' + folder + '/' + key.replace(/^open:/,'') + '.mp3')
+            fetch(baseUrl + folder + '/' + key.replace(/^open:/,'') + '.mp3')
               .then((r) => {
                 if (!r.ok) throw Error('Não foi possível carregar o violino.')
                 return r.arrayBuffer()

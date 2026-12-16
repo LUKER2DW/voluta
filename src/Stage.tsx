@@ -1,3 +1,4 @@
+import { baseUrl } from './site'
 import { useEffect, useRef, useState, useLayoutEffect } from 'react'
 import {
   Box,
@@ -76,7 +77,7 @@ export default function Stage({
   const fit = size[1] ? (228 * pose.zoom * size[1]) / (stills.zoom * stills.h * span) : 0
   const left = size[0] / 2 - (stills.w * fit) / 2,
     top = size[1] / 2 - (stills.h * fit) / 2
-  const stillSrc = (f: number, i: number) => '/still/front-' + (guides ? 1 : 0) + '-' + f + '-' + i + '.webp'
+  const stillSrc = (f: number, i: number) => baseUrl + 'still/front-' + (guides ? 1 : 0) + '-' + f + '-' + i + '.webp'
   useEffect(() => {
     if (!flatMode) return
     for (let f = 0; f < 3; f++) for (let i = 0; i < 4; i++) new Image().src = stillSrc(f, i)

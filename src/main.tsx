@@ -1,3 +1,4 @@
+import { baseUrl } from './site'
 import { createRoot } from 'react-dom/client'
 import { Sun, Moon } from 'lucide-react'
 import { Mixer, PartsBar } from './Parts'
@@ -603,7 +604,7 @@ function App() {
       <nav>
         <div className="wrap navbar">
           <button className="brand row" onClick={() => open('studio')}>
-            <img alt="" src="/voluta.svg" />
+            <img alt="" src={baseUrl + 'voluta.svg'} />
             Voluta
           </button>
           <button className="track row" onClick={() => open('library')} title="Escolher música">
@@ -859,11 +860,12 @@ function App() {
                 nota.
               </p>
               <p>
-                <b>Metrônomo</b> · Abra o ícone à direita dos controles de reprodução. Marque Seguir a música
-                para acompanhar a partitura. Desative Som para ver só os pulsos.
+                <b>Metrônomo</b> · Abra o ícone à direita dos controles de reprodução. Escolha Seguir a música
+                para marcar o pulso, Seguir as notas para ouvir cada ataque ou Independente para definir outro
+                compasso e andamento. Desative Som para ver só os pulsos.
               </p>
               <p>
-                <b>Acompanhar</b> · Ative a escuta e toque uma nota por vez, dentro de 35 cents do alvo. Para
+                <b>Acompanhar</b> · Ative a escuta e toque uma nota por vez, dentro de {settings.tolerance} cents do alvo. Para
                 repetir a nota, separe os ataques. O metrônomo é opcional.
               </p>
               <p>
